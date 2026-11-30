@@ -661,6 +661,7 @@
 - id: matomo-auto-heberge
   nom: Matomo (auto-hébergé)
   pays: NZ
+  auto_heberge: true
   url: "https://matomo.org/"
   categorie: mesure_audience
   types_service: [analytique]

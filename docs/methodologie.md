@@ -132,6 +132,7 @@ Pour chaque organisation, un rapport lisible par un décideur et un plan de migr
 
 - L'IA **ne calcule jamais le score**.
 - Les alternatives proposées proviennent **exclusivement** de notre [référentiel d'alternatives](https://github.com/Berachem/bleu-blanc-cloud/blob/main/scanner/src/bleublanccloud/referentiels/alternatives.yaml) : tout rapport citant une alternative inconnue est rejeté.
+- **Ordre des alternatives**, identique pour toutes les catégories : solutions françaises (et logiciels auto-hébergés, dont les données restent chez l'organisation), puis européennes, puis autres (hors UE, non soumises au Cloud Act), chacune par ordre alphabétique. Les fiches proposent les premières de cette liste qui correspondent aux services détectés. L'ordre ne dépend jamais d'une demande d'un fournisseur ni d'un soutien au projet.
 - Aucun nom de personne, adresse e-mail ou numéro de téléphone n'est transmis.
 - Chaque texte généré porte la mention : « Rédigé par une IA (Mistral) à partir des constats techniques — peut contenir des erreurs ».
 

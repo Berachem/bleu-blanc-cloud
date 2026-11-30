@@ -35,7 +35,8 @@ def choisir_alternatives(
     - hébergement, messagerie, DNS : les premières alternatives de la catégorie
       (le CDN est proposé en priorité si l'hébergeur est masqué par un CDN) ;
     - SaaS, services tiers, mesure d'audience : alternatives du même type de service.
-    L'ordre du référentiel (organisé par pertinence) est conservé.
+    L'ordre du référentiel est conservé : solutions françaises, puis européennes, puis
+    autres, par ordre alphabétique (cle_ordre_alternative, règle identique pour tous).
     """
     choisies: dict[str, Alternative] = {}
     for detail in score.detail:
