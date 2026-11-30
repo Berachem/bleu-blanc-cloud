@@ -1,0 +1,66 @@
+---
+// Soutenir le projet : simple lien vers Liberapay (aucune ressource externe sur le site).
+// Règle d'indépendance affichée en évidence : un don ne change rien aux notes ni au référentiel.
+import Base from "../mises-en-page/Base.astro";
+import { SITE } from "../config";
+---
+<Base
+  titre="Soutenir le projet"
+  description="Bleu Blanc Cloud est un projet bénévole, indépendant et open source. Vous pouvez le soutenir par un don sur Liberapay ; un don n'a aucun effet sur les notes ni sur le référentiel."
+>
+  <div class="conteneur prose">
+    <header class="entete-page">
+      <span class="surtitre">Le projet</span>
+      <h1>Soutenir le projet</h1>
+      <p class="chapeau">
+        Bleu Blanc Cloud est un projet personnel, bénévole et open source. Il ne vend rien, n'affiche
+        aucune publicité et ne dépose aucun traceur. Si l'observatoire vous est utile, vous pouvez
+        aider à le faire vivre.
+      </p>
+    </header>
+
+    <p>
+      <a class="bouton" href={SITE.dons} rel="noopener">Faire un don sur Liberapay 💙</a>
+    </p>
+
+    <h2>À quoi servent les dons&nbsp;?</h2>
+    <ul>
+      <li>le <strong>serveur</strong> qui analyse chaque semaine plus de 1&nbsp;200 services publics, et son électricité&nbsp;;</li>
+      <li>le <strong>nom de domaine</strong> et l'hébergement du serveur MCP, en France&nbsp;;</li>
+      <li>les appels à l'<strong>IA européenne</strong> (Mistral) qui rédige les rapports et les plans de migration&nbsp;;</li>
+      <li>et surtout le <strong>temps</strong> passé à vérifier les référentiels, sourcer chaque fournisseur et chaque alternative, et répondre aux demandes.</li>
+    </ul>
+
+    <h2>Indépendance&nbsp;: la règle</h2>
+    <div class="alerte">
+      <p>
+        <strong>Un don n'a aucun effet sur les notes, les classements ni le référentiel des
+        alternatives</strong>, quel que soit son montant et y compris lorsqu'il vient d'un
+        fournisseur. Aucune place dans la liste ne s'achète, et aucune contrepartie n'est accordée.
+      </p>
+    </div>
+    <p>
+      La méthodologie reste publique et versionnée, et chaque fait des référentiels est sourcé
+      (<a href="/methodologie/">méthodologie</a>, <a href={SITE.depot}>code source</a>).
+    </p>
+
+    <h2>Pourquoi Liberapay&nbsp;?</h2>
+    <p>
+      <a href={SITE.dons} rel="noopener">Liberapay</a> est une plateforme de dons récurrents gérée
+      par une association française à but non lucratif, elle-même open source, et qui ne prélève
+      pas de commission. Le site Bleu Blanc Cloud n'y fait qu'un lien : aucun script ni cookie
+      n'est chargé ici. Par transparence&nbsp;: les paiements sont traités sur Liberapay par des
+      prestataires de paiement (Stripe ou PayPal, entreprises américaines), que vous choisissez au
+      moment du don.
+    </p>
+
+    <h2>Autres façons d'aider</h2>
+    <ul>
+      <li><strong>Partager</strong> l'observatoire ou la fiche de votre commune autour de vous&nbsp;;</li>
+      <li><strong>proposer une alternative</strong> ou signaler une erreur (<a href="/retrait/">corrections</a>)&nbsp;;</li>
+      <li><strong>contribuer au code</strong> ou aux référentiels sur <a href={SITE.depot}>GitHub</a>&nbsp;;</li>
+      <li><strong>réutiliser les données ouvertes</strong> sur <a href={SITE.donneesOuvertes}>data.gouv.fr</a>.</li>
+    </ul>
+    <p>Merci 🙏</p>
+  </div>
+</Base>

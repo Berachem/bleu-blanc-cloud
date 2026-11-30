@@ -31,6 +31,9 @@ export const SITE = {
   // Adresse de contact pour les demandes de retrait, corrections et droits de réponse.
   contact: "contact@berachem.dev",
   licenceCode: "EUPL-1.2",
+  // Dons : simple lien vers Liberapay (association française, logiciel libre). Aucun script,
+  // aucun cookie sur le site ; un don n'a aucun effet sur les notes ni sur le référentiel.
+  dons: "https://liberapay.com/beradev/",
 } as const;
 
 // « Analyser mon site » : un ticket est ouvert sur Codeberg ; le serveur le lit via l'API
@@ -86,5 +89,5 @@ export const NAVIGATION = [
   { href: "/explorer/", libelle: "Explorer", actif: ["/explorer/", "/organisation/"] },
   { href: "/alternatives/", libelle: "Alternatives", actif: ["/alternatives/"] },
   { href: "/dossiers/", libelle: "Comprendre", actif: ["/dossiers/", "/simulateur/"] },
-  { href: "/a-propos/", libelle: "À propos", actif: ["/a-propos/", "/methodologie/", "/mcp/", "/badge/"] },
+  { href: "/a-propos/", libelle: "À propos", actif: ["/a-propos/", "/methodologie/", "/mcp/", "/badge/", "/soutenir/"] },
 ] as const;
