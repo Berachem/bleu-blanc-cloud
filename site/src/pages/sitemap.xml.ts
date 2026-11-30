@@ -17,6 +17,7 @@ const PAGES_FIXES: { chemin: string; campagne?: boolean }[] = [
   { chemin: "/alternatives/" },
   { chemin: "/methodologie/" },
   { chemin: "/a-propos/" },
+  { chemin: "/soutenir/" },
   { chemin: "/mcp/" },
   { chemin: "/retrait/" },
   { chemin: "/mentions-legales/" },
