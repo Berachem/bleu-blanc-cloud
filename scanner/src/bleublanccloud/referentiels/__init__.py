@@ -4,6 +4,7 @@ alternatives, retraits)."""
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -12,6 +13,7 @@ from typing import Any
 import yaml
 from pydantic import TypeAdapter
 
+from bleublanccloud.analyse.attribution import PAYS_UE
 from bleublanccloud.configuration import DOSSIER_REFERENTIELS
 from bleublanccloud.modeles import Alternative, Fournisseur, RegleDetection, Retrait, Transitaire
 
@@ -51,6 +53,18 @@ def _verifier_unicite(identifiants: list[str], nom_fichier: str) -> None:
         if identifiant in vus:
             raise ErreurReferentiel(f"Identifiant en double dans {nom_fichier} : {identifiant}")
         vus.add(identifiant)
+
+
+def cle_ordre_alternative(alternative: Alternative) -> tuple[int, str]:
+    """Règle d'ordre unique, identique pour tous : d'abord les solutions françaises (et les
+    logiciels auto-hébergés, dont les données restent chez l'organisation), puis européennes,
+    puis les autres (hors UE, non soumises au Cloud Act), chacune par ordre alphabétique
+    (sans accents ni casse). L'ordre ne dépend jamais d'une demande d'un fournisseur ni d'un
+    soutien au projet."""
+    pays = alternative.pays.upper()
+    groupe = 0 if pays == "FR" or alternative.auto_heberge else 1 if pays in PAYS_UE else 2
+    nom = unicodedata.normalize("NFKD", alternative.nom).encode("ascii", "ignore").decode()
+    return groupe, nom.casefold()
 
 
 def charger_referentiels(dossier: Path = DOSSIER_REFERENTIELS) -> Referentiels:
@@ -126,7 +140,7 @@ def charger_referentiels(dossier: Path = DOSSIER_REFERENTIELS) -> Referentiels:
     return Referentiels(
         fournisseurs=index_fournisseurs,
         regles=regles,
-        alternatives={a.id: a for a in alternatives},
+        alternatives={a.id: a for a in sorted(alternatives, key=cle_ordre_alternative)},
         retraits={r.domaine.lower().rstrip("."): r for r in retraits},
         transitaires={t.id: t for t in transitaires},
     )

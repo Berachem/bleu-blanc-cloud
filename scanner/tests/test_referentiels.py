@@ -122,3 +122,48 @@ def test_retraits_couvrent_les_sous_domaines(tmp_path: Path) -> None:
     assert referentiels.est_retire("retire.fr")
     assert referentiels.est_retire("www.retire.fr.")
     assert not referentiels.est_retire("pasretire.fr")
+
+
+def test_ordre_des_alternatives_france_puis_europe_puis_autres(
+    referentiels: Referentiels,
+) -> None:
+    """Règle unique pour toutes les catégories : FR, puis UE, puis autres, chacune par ordre
+    alphabétique (sans accents ni casse), quel que soit l'ordre du fichier YAML."""
+    from bleublanccloud.referentiels import cle_ordre_alternative
+
+    liste = list(referentiels.alternatives.values())
+    assert liste == sorted(liste, key=cle_ordre_alternative)
+    dns = [a.nom for a in liste if a.categorie == "dns"]
+    assert dns.index("Nameshield") < dns.index("deSEC")  # française avant européenne
+    francaises = [a for a in liste if a.categorie == "dns" and a.pays == "FR"]
+    assert dns[: len(francaises)] == [a.nom for a in francaises]
+    # Logiciel auto-hébergé (données chez l'organisation) : classé avec les françaises
+    audience = [a.id for a in liste if a.categorie == "mesure_audience"]
+    assert audience.index("matomo-auto-heberge") < audience.index("plausible")
+
+
+def test_cle_ordre_alternative_groupes_et_accents() -> None:
+    from bleublanccloud.modeles import Alternative
+    from bleublanccloud.referentiels import cle_ordre_alternative
+
+    def alt(nom: str, pays: str) -> Alternative:
+        return Alternative.model_validate(
+            {
+                "id": nom.lower(),
+                "nom": nom,
+                "pays": pays,
+                "url": "https://exemple.example/",
+                "categorie": "dns",
+                "description_courte": "Exemple.",
+                "sources": ["https://exemple.example/"],
+            }
+        )
+
+    noms = [
+        a.nom
+        for a in sorted(
+            [alt("Zeta", "CH"), alt("deSEC", "DE"), alt("Éclair", "FR"), alt("alpha", "FR")],
+            key=cle_ordre_alternative,
+        )
+    ]
+    assert noms == ["alpha", "Éclair", "deSEC", "Zeta"]

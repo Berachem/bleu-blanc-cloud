@@ -224,6 +224,9 @@ class Alternative(ModeleStrict):
     description_courte: str
     sources: list[HttpUrl] = Field(min_length=1)
     a_verifier: bool = True
+    auto_heberge: bool = False
+    """Logiciel installé sur les serveurs de l'organisation : les données restent chez elle,
+    quel que soit le pays de l'éditeur (classé avec les solutions françaises)."""
 
 
 class Retrait(ModeleStrict):
