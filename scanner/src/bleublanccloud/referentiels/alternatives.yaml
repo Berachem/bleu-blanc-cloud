@@ -410,6 +410,16 @@
   sources: ["https://fr.wikipedia.org/wiki/Mailjet"]
   a_verifier: true
 
+- id: webmecanik
+  nom: Webmecanik
+  pays: FR
+  url: "https://www.webmecanik.com/"
+  categorie: suites_saas
+  types_service: [crm, envoi_emails]
+  description_courte: "Marketing automation (campagnes e-mail, formulaires, pages d'atterrissage, suivi des visiteurs) et CRM d'un éditeur français, hébergés chez OVHcloud en France."
+  sources: ["https://www.webmecanik.com/", "https://annuaire-entreprises.data.gouv.fr/entreprise/488883794", "https://www.ovhcloud.com/fr/case-studies/webmecanik/"]
+  a_verifier: true
+
 - id: axonaut
   nom: Axonaut
   pays: FR
