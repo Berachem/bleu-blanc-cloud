@@ -410,24 +410,14 @@
   sources: ["https://fr.wikipedia.org/wiki/Mailjet"]
   a_verifier: true
 
-- id: webmecanik-automation
-  nom: Webmecanik Automation
+- id: webmecanik
+  nom: Webmecanik
   pays: FR
   url: "https://www.webmecanik.com/"
   categorie: suites_saas
-  types_service: [envoi_emails]
-  description_courte: "Marketing automation (campagnes e-mail, formulaires, pages d'atterrissage, suivi des visiteurs) d'un éditeur français, hébergé chez OVHcloud en France."
-  sources: ["https://www.webmecanik.com/", "https://annuaire-entreprises.data.gouv.fr/entreprise/488883794", "https://www.ovhcloud.com/fr/case-studies/webmecanik/"]
-  a_verifier: true
-
-- id: webmecanik-pipeline
-  nom: Webmecanik Pipeline
-  pays: FR
-  url: "https://en.webmecanik.com/pipeline/pipeline-features/"
-  categorie: suites_saas
-  types_service: [crm]
-  description_courte: "CRM B2B de suivi des opportunités commerciales pour PME, d'un éditeur français ; hébergé en Europe et synchronisé avec Webmecanik Automation."
-  sources: ["https://en.webmecanik.com/pipeline/pipeline-features/", "https://annuaire-entreprises.data.gouv.fr/entreprise/488883794"]
+  types_service: [envoi_emails, formulaires, crm]
+  description_courte: "Marketing automation (campagnes e-mail, formulaires, pages d'atterrissage, suivi des visiteurs) et CRM B2B de suivi des opportunités, d'un éditeur français ; plateforme hébergée chez OVHcloud."
+  sources: ["https://www.webmecanik.com/", "https://en.webmecanik.com/pipeline/pipeline-features/", "https://annuaire-entreprises.data.gouv.fr/entreprise/488883794", "https://www.ovhcloud.com/fr/case-studies/webmecanik/"]
   a_verifier: true
 
 - id: axonaut
