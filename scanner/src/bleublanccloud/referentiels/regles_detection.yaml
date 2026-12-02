@@ -329,6 +329,18 @@
   exemples:
     - {type: script, valeur: "https://sibautomation.com/sa.js?key=abc123"}
 
+- id: webmecanik-suivi
+  nom: Webmecanik Automation (suivi des visiteurs)
+  categorie: mesure_audience
+  type_service: analytique
+  fournisseur_id: webmecanik
+  motifs:
+    chemins: ["\\.automation\\.webmecanik\\.com/mtc\\.js"]
+    html: ["automation\\.webmecanik\\.com/mtc\\.js"]
+  exemples:
+    - {type: script, valeur: "https://exemple.automation.webmecanik.com/mtc.js"}
+    - {type: html, valeur: "(window,document,'script','https://exemple.automation.webmecanik.com/mtc.js','mt'); mt('send', 'pageview');"}
+
 # =========================================================================== #
 # Services tiers chargés par le site
 # =========================================================================== #
@@ -857,6 +869,18 @@
     domaines_ressources: ["sibforms.com"]
   exemples:
     - {type: iframe, valeur: "https://sibforms.com/serve/MUIFAabc"}
+
+- id: webmecanik-formulaires
+  nom: Webmecanik Automation (formulaires)
+  categorie: services_tiers
+  type_service: formulaires
+  fournisseur_id: webmecanik
+  signal_positif: true
+  motifs:
+    chemins: ["\\.automation\\.webmecanik\\.com/form/"]
+  exemples:
+    - {type: script, valeur: "https://exemple.automation.webmecanik.com/form/generate.js?id=187"}
+    - {type: iframe, valeur: "https://exemple.automation.webmecanik.com/form/187"}
 
 - id: surveymonkey
   nom: SurveyMonkey
