@@ -1,14 +1,16 @@
 Bonjour,
 
-Je m'appelle Berachem Markria et je développe Bleu Blanc Cloud, un observatoire indépendant et open source qui mesure si les services numériques visibles des collectivités (site, messagerie, DNS, services tiers) reposent sur des fournisseurs européens.
+Une bonne nouvelle pour $commune : la commune vient de passer à la note A sur Bleu Blanc Cloud, avec un score de $score/100. Lors de notre analyse du $date_avant, elle était encore notée $note_avant.
 
-Bravo : $commune vient d'obtenir la note A, avec un score de $score/100. Lors de notre analyse du $date_avant, elle était notée $note_avant. Félicitations à vos équipes pour ce changement.
+Concrètement, le site, la messagerie et les autres services numériques visibles de la commune reposent désormais sur des fournisseurs européens. Ce type de changement demande du travail : bravo aux équipes qui l'ont mené.
 
-Le détail et la courbe de progression sont sur votre fiche : $url_fiche
+Votre fiche détaille le résultat et montre la progression : $url_fiche
 
 $demande
 
-Bleu Blanc Cloud est un projet personnel, sans lien avec l'État ni avec un fournisseur, et la note ne porte que sur ce qui est visible de l'extérieur. Si vous préférez ne plus recevoir de message de ma part, dites-le-moi simplement.
+En quelques mots : je m'appelle Berachem Markria, et Bleu Blanc Cloud est un observatoire indépendant et open source que je développe bénévolement, sans lien avec l'État ni avec un fournisseur. La note ne porte que sur ce qui est visible de l'extérieur.
+
+Si vous préférez ne plus recevoir de message de ma part, il suffit de me le dire : je ne vous écrirai plus.
 
 Belle journée,
 Berachem Markria

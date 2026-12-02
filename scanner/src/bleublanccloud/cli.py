@@ -1394,6 +1394,33 @@ def _chiffres_observatoire() -> tuple[int, int]:
     return sum(1 for o in observatoire if o.score.note == "A"), len(observatoire)
 
 
+@app_prospection.command("opposer")
+def prospection_opposer(
+    entrees: Annotated[
+        list[str],
+        typer.Argument(help="Slug de commune, adresse e-mail ou domaine (plusieurs possibles)."),
+    ],
+    motif: Annotated[
+        str, typer.Option("--motif", help="Motif noté dans la liste.")
+    ] = "demande d'opposition",
+    vers: Annotated[
+        Path | None,
+        typer.Option(help="Liste d'opposition (défaut : donnees/prive/opposition.txt)."),
+    ] = None,
+) -> None:
+    """Ajoute des communes, adresses ou domaines à la liste d'opposition PRIVÉE : plus aucun
+    mail de prospection ne leur est envoyé, quel que soit le classeur. Exemple :
+    bbcloud prospection opposer villiers-sur-marne-94079 mairie-villiers94.com"""
+    from bleublanccloud.prospection_opposition import NOM_FICHIER, ajouter_opposition
+
+    chemin = vers or obtenir_parametres().base_sqlite.parent / "prive" / NOM_FICHIER
+    ajoutees = ajouter_opposition(chemin, entrees, motif)
+    if ajoutees:
+        console.print(f"[green]✓[/] Ajouté à la liste d'opposition : {', '.join(ajoutees)}")
+    else:
+        console.print("[yellow]Déjà présent dans la liste d'opposition : rien à ajouter.[/]")
+
+
 @app_prospection.command("envoyer")
 def prospection_envoyer(
     vers: Annotated[
@@ -1450,6 +1477,10 @@ def prospection_envoyer(
             "Générez-le avec : uv run --with openpyxl bbcloud prospection badge"
         )
         raise typer.Exit(code=1)
+    from bleublanccloud.prospection_opposition import NOM_FICHIER, charger_opposition
+
+    chemin_opposition = chemin.parent / NOM_FICHIER
+    console.print(f"Liste d'opposition : {len(charger_opposition(chemin_opposition))} entrée(s).")
     if not parametres.courriel_adresse:
         console_erreur.print("[red]COURRIEL_ADRESSE manquante dans .env.[/]")
         raise typer.Exit(code=1)
@@ -1477,7 +1508,12 @@ def prospection_envoyer(
         if simulation:
             dossier = chemin.parent / "apercus"
             fichiers = apercus(
-                chemin, reglages, dossier, nombre=maximum or 5, passages_a=passages_a
+                chemin,
+                reglages,
+                dossier,
+                nombre=maximum or 5,
+                passages_a=passages_a,
+                chemin_opposition=chemin_opposition,
             )
             for fichier in fichiers:
                 console.print(f"  {fichier.name}")
@@ -1508,7 +1544,12 @@ def prospection_envoyer(
 
             feuille = _openpyxl().load_workbook(chemin)["Communes A"]
             prochains = planifier(
-                lire_destinataires(feuille, passages_a), date.today(), reglages, True, 1
+                lire_destinataires(feuille, passages_a),
+                date.today(),
+                reglages,
+                True,
+                1,
+                charger_opposition(chemin_opposition),
             )
             if not prochains:
                 console.print("[yellow]Aucun mail à envoyer aujourd'hui.[/]")
@@ -1548,6 +1589,7 @@ def prospection_envoyer(
                 messages_recus=recus,
                 apres_envoi=copier,
                 passages_a=passages_a,
+                chemin_opposition=chemin_opposition,
             )
     except ClasseurInvalide as erreur:
         console_erreur.print(f"[red]{erreur}[/]")
@@ -1558,6 +1600,11 @@ def prospection_envoyer(
 
     if bilan.reponses:
         console.print(f"📬 {len(bilan.reponses)} réponse(s) reçue(s) : {', '.join(bilan.reponses)}")
+    if bilan.oppositions:
+        console.print(
+            f"🚫 {len(bilan.oppositions)} demande(s) d'opposition enregistrée(s), plus aucun "
+            f"mail : {', '.join(bilan.oppositions)}"
+        )
     if bilan.copies_ratees:
         console_erreur.print(
             f"[yellow]⚠ {bilan.copies_ratees} mail(s) envoyé(s) mais non copié(s) dans « Envoyés » "

@@ -602,10 +602,12 @@ def test_detecter_passage_a(points: list[PointEnregistre], attendu: PassageA | N
 
 def test_mail_de_felicitations() -> None:
     message = composer(destinataire(passage_a=PASSAGE), "felicitations", REGLAGES)
-    assert message["Subject"] == "Nantes vient d'obtenir la note A en souveraineté numérique"
+    assert message["Subject"] == "Nantes passe à la note A en souveraineté numérique"
     texte = message.get_content()
-    assert "Nantes vient d'obtenir la note A, avec un score de 100/100" in texte
-    assert "Lors de notre analyse du 11 septembre 2026, elle était notée C" in texte
+    assert "Une bonne nouvelle pour Nantes" in texte
+    assert "avec un score de 100/100" in texte
+    assert "Lors de notre analyse du 11 septembre 2026, elle était encore notée C" in texte
+    assert "il suffit de me le dire : je ne vous écrirai plus" in texte
     assert "$" not in texte
 
 
@@ -639,7 +641,7 @@ def test_felicitations_prioritaires_et_notees(tmp_path: Path) -> None:
         ("albi-81004", "felicitations"),
         ("nantes-44109", "premier"),
     ]
-    assert smtp.envoyes[1]["Subject"].startswith("Albi vient d'obtenir la note A")
+    assert smtp.envoyes[1]["Subject"].startswith("Albi passe à la note A")
     suivi = lire_suivi(chemin)
     assert suivi["albi-81004"]["Statut"] == "Envoyé"
     assert suivi["albi-81004"]["Notes"] == "Mail « nouvelle note A » (C → A)"

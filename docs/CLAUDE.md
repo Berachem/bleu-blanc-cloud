@@ -474,6 +474,7 @@ bbcloud simulations exporter                      # simulateur : dépendances + 
 bbcloud prospection badge                         # classeur PRIVÉ communes A + contact mairie (jamais publié)
 bbcloud prospection adresses                      # adresses de SERVICE (communication@, dsi@…) sur les sites officiels, classeur privé
 bbcloud prospection envoyer [--simulation]        # envoi programmé des mails de prospection (timer manuel)
+bbcloud prospection opposer SLUG|ADRESSE|DOMAINE   # liste d'opposition PRIVÉE (plus aucun mail, quel que soit le classeur)
 ```
 
 ---

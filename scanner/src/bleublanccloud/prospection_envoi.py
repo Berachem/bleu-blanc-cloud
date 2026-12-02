@@ -9,7 +9,10 @@ Lancé par `bbcloud prospection envoyer` (timer systemd du mardi au jeudi, 9 h 0
 3. note la date d'envoi (ou de relance) et le statut dans le classeur après CHAQUE mail.
 
 Seules les lignes « À contacter » (premier mail) et « Envoyé » (relance) sont concernées :
-« Pas intéressé », « Réponse reçue », « Badge intégré »… ne reçoivent plus rien.
+« Pas intéressé », « Réponse reçue », « Ne plus contacter », « Badge intégré »… ne reçoivent
+plus rien. Une réponse qui demande à ne plus être contacté passe la ligne en « Ne plus
+contacter » et ajoute la commune, l'adresse et son domaine à la liste d'opposition privée
+(prospection_opposition), vérifiée avant chaque envoi, indépendamment du classeur.
 Les adresses ne quittent jamais le serveur : ni journal détaillé, ni publication.
 """
 
@@ -42,6 +45,14 @@ from bleublanccloud.prospection import (
     DATE_ENVOI,
     DATE_RELANCE,
     _openpyxl,
+)
+from bleublanccloud.prospection_opposition import (
+    STATUT_OPPOSITION,
+    ListeOpposition,
+    ajouter_opposition,
+    charger_opposition,
+    demande_opposition,
+    entrees_pour,
 )
 from bleublanccloud.stockage.base import PointEnregistre
 
@@ -180,6 +191,7 @@ class Bilan:
     rebonds: list[str] = field(default_factory=list)
     envoyes: list[tuple[str, TypeEnvoi]] = field(default_factory=list)
     erreurs: list[tuple[str, str]] = field(default_factory=list)
+    oppositions: list[str] = field(default_factory=list)
     quota: int = 0
     copies_ratees: int = 0
 
@@ -329,11 +341,22 @@ def type_envoi(
 
 
 def planifier(
-    destinataires: list[Destinataire], jour: date, reglages: Reglages, relances: bool, maximum: int
+    destinataires: list[Destinataire],
+    jour: date,
+    reglages: Reglages,
+    relances: bool,
+    maximum: int,
+    opposition: ListeOpposition | None = None,
 ) -> list[tuple[Destinataire, TypeEnvoi]]:
     """Relances d'abord (elles sont dues), puis félicitations (tant que c'est d'actualité),
-    puis premiers mails dans l'ordre du classeur."""
-    candidats = [(d, t) for d in destinataires if (t := type_envoi(d, jour, reglages, relances))]
+    puis premiers mails dans l'ordre du classeur. Toute commune, adresse ou domaine de la
+    liste d'opposition est écarté, quel que soit son statut dans le classeur."""
+    opposition = opposition or ListeOpposition()
+    candidats = [
+        (d, t)
+        for d in destinataires
+        if not opposition.bloque(d) and (t := type_envoi(d, jour, reglages, relances))
+    ]
     candidats.sort(key=lambda c: (ORDRE_ENVOIS[c[1]], c[0].rang))
     return candidats[:maximum]
 
@@ -351,19 +374,27 @@ def analyser_boite(
     messages: Iterable[MessageRecu],
     destinataires: Iterable[Destinataire],
     ignorer: str | None = None,
+    expediteurs: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    """Nouveau statut par slug : « Réponse reçue » ou « Adresse introuvable ».
+    """Nouveau statut par slug : « Réponse reçue », « Ne plus contacter » ou « Adresse
+    introuvable ». Pour « Ne plus contacter », l'adresse de l'expéditeur est notée dans
+    `expediteurs` (slug → adresse) si le dictionnaire est fourni.
 
     Réponse : message reçu après l'envoi, venant du domaine de l'adresse contactée, ou dont
     l'objet cite la commune et « la note A » (réponse depuis une autre adresse).
     Rebond : message de non-distribution qui cite l'adresse contactée.
+    Opposition : réponse qui demande à ne plus être contactée (« ne plus recevoir »,
+    « désinscrire »…), y compris après une première réponse ; elle l'emporte sur « Réponse
+    reçue ».
     Ignorés : réponses automatiques (accusé de réception, absence) et messages de l'adresse
     d'envoi elle-même (mails de test).
     """
     suivis = [
         d
         for d in destinataires
-        if (d.adresse_utilisee or d.courriel) and d.date_envoi and d.statut in ("Envoyé", "Relancé")
+        if (d.adresse_utilisee or d.courriel)
+        and d.date_envoi
+        and d.statut in ("Envoyé", "Relancé", "Réponse reçue")
     ]
     statuts: dict[str, str] = {}
     for message in messages:
@@ -383,7 +414,13 @@ def analyser_boite(
             meme_domaine = expediteur and _domaine(expediteur) == _domaine(contactee)
             sujet = message.sujet.lower()
             objet = d.commune.lower() in sujet and "la note a" in sujet
-            if (meme_domaine or objet) and statuts.get(d.slug) != "Adresse introuvable":
+            if not (meme_domaine or objet) or statuts.get(d.slug) == "Adresse introuvable":
+                continue
+            if demande_opposition(f"{message.sujet}\n{message.corps}"):
+                statuts[d.slug] = STATUT_OPPOSITION
+                if expediteurs is not None and expediteur:
+                    expediteurs[d.slug] = expediteur
+            elif d.statut != "Réponse reçue" and statuts.get(d.slug) != STATUT_OPPOSITION:
                 statuts[d.slug] = "Réponse reçue"
     return statuts
 
@@ -521,7 +558,7 @@ def sujet_du_mail(destinataire: Destinataire, genre: TypeEnvoi) -> str:
     """Objets sobres, sans emoji : un emoji fait souvent classer le mail en lettre
     d'information par les outils de suivi des demandes des mairies."""
     if genre == "felicitations":
-        return f"{destinataire.commune} vient d'obtenir la note A en souveraineté numérique"
+        return f"{destinataire.commune} passe à la note A en souveraineté numérique"
     if genre == "relance":
         return f"Rappel : {destinataire.commune} obtient la note A en souveraineté numérique"
     if genre == "redirection":
@@ -588,8 +625,9 @@ def executer(
     apres_envoi: Callable[[EmailMessage], bool] | None = None,
     attendre: Callable[[float], None] = time.sleep,
     passages_a: Mapping[str, PassageA] | None = None,
+    chemin_opposition: Path | None = None,
 ) -> Bilan:
-    """Met à jour les statuts (réponses, rebonds), puis envoie le quota du jour.
+    """Met à jour les statuts (réponses, rebonds, oppositions), puis envoie le quota du jour.
 
     Le classeur est enregistré après chaque mail : une coupure ne fait jamais renvoyer un
     mail déjà parti.
@@ -602,18 +640,36 @@ def executer(
     bilan = Bilan()
 
     if messages_recus:
+        expediteurs: dict[str, str] = {}
         for slug, statut in analyser_boite(
-            messages_recus, destinataires, ignorer=reglages.adresse
+            messages_recus, destinataires, ignorer=reglages.adresse, expediteurs=expediteurs
         ).items():
             d = next(x for x in destinataires if x.slug == slug)
             feuille.cell(d.rang, numero["Statut"]).value = statut
             d.statut = statut
-            (bilan.rebonds if statut == "Adresse introuvable" else bilan.reponses).append(slug)
+            if statut == STATUT_OPPOSITION:
+                bilan.oppositions.append(slug)
+                if chemin_opposition:
+                    ajouter_opposition(
+                        chemin_opposition,
+                        entrees_pour(slug, expediteurs.get(slug)),
+                        f"demande d'opposition reçue ({d.commune})",
+                        jour,
+                    )
+                if "Notes" in numero:
+                    cellule = feuille.cell(d.rang, numero["Notes"])
+                    mention = f"Opposition reçue le {jour.isoformat()} : ne plus contacter"
+                    cellule.value = f"{cellule.value} · {mention}" if cellule.value else mention
+            elif statut == "Adresse introuvable":
+                bilan.rebonds.append(slug)
+            else:
+                bilan.reponses.append(slug)
         classeur.save(chemin)
 
+    opposition = charger_opposition(chemin_opposition) if chemin_opposition else None
     bilan.quota = quota_du_jour(destinataires, reglages, jour)
     limite = bilan.quota if maximum is None else min(bilan.quota, maximum)
-    plan = planifier(destinataires, jour, reglages, relances, limite)
+    plan = planifier(destinataires, jour, reglages, relances, limite, opposition)
     for position, (d, genre) in enumerate(plan):
         message = composer(d, genre, reglages)
         try:
@@ -667,6 +723,7 @@ def apercus(
     jour: date | None = None,
     nombre: int = 5,
     passages_a: Mapping[str, PassageA] | None = None,
+    chemin_opposition: Path | None = None,
 ) -> list[Path]:
     """Mode simulation : écrit les prochains mails (.eml et .txt) sans rien envoyer ni modifier."""
     jour = jour or date.today()
@@ -675,7 +732,14 @@ def apercus(
     limite = min(nombre, quota_du_jour(destinataires, reglages, jour))
     dossier.mkdir(parents=True, exist_ok=True)
     fichiers: list[Path] = []
-    for d, genre in planifier(destinataires, jour, reglages, True, limite):
+    for d, genre in planifier(
+        destinataires,
+        jour,
+        reglages,
+        True,
+        limite,
+        charger_opposition(chemin_opposition) if chemin_opposition else None,
+    ):
         message = composer(d, genre, reglages)
         base = dossier / f"{d.slug}-{genre}"
         base.with_suffix(".eml").write_bytes(bytes(message))
