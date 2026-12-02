@@ -44,6 +44,7 @@ STATUTS = (
     "Réponse reçue",
     "Badge intégré",
     "Pas intéressé",
+    "Ne plus contacter",
     "Adresse introuvable",
 )
 COULEURS_STATUTS = {
@@ -52,6 +53,7 @@ COULEURS_STATUTS = {
     "Réponse reçue": "E2EFDA",
     "Badge intégré": "C6EFCE",
     "Pas intéressé": "EDEDED",
+    "Ne plus contacter": "BFBFBF",
     "Adresse introuvable": "F8CBAD",
 }
 # Colonnes saisies à la main, conservées d'une exécution à l'autre
