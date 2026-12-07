@@ -14,8 +14,21 @@ interface Props {
   departements: DepartementExport[];
   titre?: string;
   avecLiens?: boolean;
+  /** Destination des liens : liste filtrée de l'explorateur, ou page du département. */
+  liens?: "explorer" | "territoire";
+  /** Zoom sur ces départements seulement (page d'un territoire), sans encadrés d'outre-mer. */
+  codes?: string[];
+  /** Département mis en évidence (contour épais, aria-current). */
+  choisi?: string;
 }
-const { departements, titre = "Carte des départements", avecLiens = true } = Astro.props;
+const {
+  departements,
+  titre = "Carte des départements",
+  avecLiens = true,
+  liens = "explorer",
+  codes,
+  choisi,
+} = Astro.props;
 
 type Proprietes = { code: string; nom: string };
 const topo = topologie as unknown as Topology<{ departements: GeometryCollection<Proprietes> }>;
@@ -25,24 +38,43 @@ const collection = feature(topo, topo.objects.departements) as FeatureCollection
 >;
 
 const LARGEUR = 600;
-const HAUTEUR = 650;
 const OUTRE_MER = ["971", "972", "973", "974", "976"];
-const metropole = collection.features.filter((f) => !OUTRE_MER.includes(f.properties.code));
-const projection = geoConicConformal()
-  .parallels([44, 49])
-  .rotate([-3, 0])
-  .fitExtent(
+const zoom = codes && codes.length > 0;
+const metropole = collection.features.filter((f) =>
+  zoom ? codes.includes(f.properties.code) : !OUTRE_MER.includes(f.properties.code),
+);
+const toutOutreMer = zoom && metropole.every((f) => OUTRE_MER.includes(f.properties.code));
+const collectionAffichee: FeatureCollection<Geometry, Proprietes> = { type: "FeatureCollection", features: metropole };
+// Vue zoomée : hauteur déduite des proportions du territoire (entre 260 et 640)
+const projection = (toutOutreMer ? geoMercator() : geoConicConformal().parallels([44, 49]).rotate([-3, 0])).fitWidth(
+  LARGEUR - 16,
+  collectionAffichee,
+);
+const [[, haut], [, bas]] = geoPath(projection).bounds(collectionAffichee);
+const hauteurZoom = Math.min(640, Math.max(260, Math.ceil(bas - haut) + 16));
+if (zoom) {
+  projection.fitExtent(
+    [
+      [8, 8],
+      [LARGEUR - 8, hauteurZoom - 8],
+    ],
+    collectionAffichee,
+  );
+} else {
+  projection.fitExtent(
     [
       [8, 8],
       [LARGEUR - 8, 548],
     ],
-    { type: "FeatureCollection", features: metropole },
+    collectionAffichee,
   );
+}
+const HAUTEUR = zoom ? hauteurZoom : 650;
 const chemin = geoPath(projection).digits(1);
 
-// Encadrés des départements et régions d'outre-mer
+// Encadrés des départements et régions d'outre-mer (carte nationale seulement)
 const LARGEUR_CADRE = (LARGEUR - 16 - 4 * 8) / 5;
-const cadres = OUTRE_MER.map((code, rang) => {
+const cadres = (zoom ? [] : OUTRE_MER).map((code, rang) => {
   const entite = collection.features.find((f) => f.properties.code === code);
   const x = 8 + rang * (LARGEUR_CADRE + 8);
   const y = 562;
@@ -73,9 +105,9 @@ function classe(entite: Feature<Geometry, Proprietes>): string {
 }
 function lien(entite: Feature<Geometry, Proprietes>): string | null {
   const donnees = parCode.get(entite.properties.code);
-  return avecLiens && donnees && donnees.nombre_organisations > 0
-    ? `/explorer/?departement=${encodeURIComponent(entite.properties.code)}#organisations`
-    : null;
+  if (!avecLiens || !donnees || donnees.nombre_organisations === 0) return null;
+  const code = encodeURIComponent(entite.properties.code);
+  return liens === "territoire" ? `/departement/${code}/` : `/explorer/?departement=${code}#organisations`;
 }
 const departementsMetropole = metropole.map((entite) => ({
   entite,
@@ -87,7 +119,7 @@ const identifiantTitre = "titre-carte-france";
 <figure class="carte-figure">
   <svg
     data-carte
-    class="carte-france"
+    class:list={["carte-france", choisi && "carte-france--choix"]}
     viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`}
     role="group"
     aria-labelledby={identifiantTitre}
@@ -97,14 +129,20 @@ const identifiantTitre = "titre-carte-france";
       tous.map(({ entite, d }) => {
         const url = lien(entite);
         const texte = description(entite);
+        const estChoisi = choisi === entite.properties.code;
         return url ? (
-          <a href={url} aria-label={texte}>
+          <a
+            href={url}
+            aria-label={texte}
+            class:list={[estChoisi && "departement-choisi"]}
+            aria-current={estChoisi ? "page" : undefined}
+          >
             <path d={d} class={classe(entite)}>
               <title>{texte}</title>
             </path>
           </a>
         ) : (
-          <path d={d} class={classe(entite)}>
+          <path d={d} class:list={[classe(entite), estChoisi && "chemin-choisi"]}>
             <title>{texte}</title>
           </path>
         );

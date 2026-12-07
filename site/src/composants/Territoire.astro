@@ -1,0 +1,225 @@
+---
+// Page d'un territoire (département ou région) : chiffres agrégés, comparaison avec la
+// moyenne nationale, carte zoomée et liste des organisations par ordre alphabétique (une page
+// de territoire n'est pas un classement). Chiffres calculés au build depuis les exports.
+import BadgeNote from "./BadgeNote.astro";
+import BoutonAnalyse from "./BoutonAnalyse.astro";
+import CarteFrance from "./CarteFrance.astro";
+import EtiquetteType from "./EtiquetteType.astro";
+import RepartitionNotes from "./RepartitionNotes.astro";
+import Base from "../mises-en-page/Base.astro";
+import { departements, meta, observatoire } from "../lib/donnees";
+import { date, nombre } from "../lib/format";
+import { formaterPart, resumer, resumerParType } from "../lib/statistiques";
+import { parNom, urlDepartement, urlRegion, type Departement, type Region } from "../lib/territoires";
+import { ORDRE_TYPES } from "../lib/types-organisation";
+import type { EntreeIndex } from "../lib/types";
+
+interface Props {
+  niveau: "departement" | "region";
+  nom: string;
+  /** Code du département, ou de la région. */
+  code: string;
+  /** Région du département (fil d'Ariane), ou la région elle-même. */
+  region: Region | null;
+  entrees: EntreeIndex[];
+  /** Départements affichés sur la carte zoomée. */
+  codesCarte: string[];
+  /** Page d'une région : ses départements analysés. */
+  sousTerritoires?: Departement[];
+}
+const { niveau, nom, code, region, entrees, codesCarte, sousTerritoires = [] } = Astro.props;
+const infos = meta();
+const r = resumer(entrees);
+const national = resumer(observatoire());
+const parType = resumerParType(entrees, ORDRE_TYPES);
+const liste = parNom(entrees);
+const estDepartement = niveau === "departement";
+const intitule = estDepartement ? `${nom} (${code})` : nom;
+const ecart = r.moyenne != null && national.moyenne != null ? r.moyenne - national.moyenne : null;
+const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+const titre = `Souveraineté numérique : ${intitule}`;
+const description = `${nombre(r.nombre)} ${pluriel(r.nombre, "organisation publique analysée", "organisations publiques analysées")} (${intitule}) : score moyen ${r.moyenne != null ? nombre(Math.round(r.moyenne)) : "—"}/100, répartition des notes, carte et fiches détaillées.`;
+const noteMoyenne = r.noteMoyenne;
+---
+<Base titre={titre} description={description}>
+  <div class="conteneur territoire">
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href="/explorer/">Explorer</a></li>
+        {estDepartement && region && <li><a href={urlRegion(region)}>{region.nom}</a></li>}
+        <li aria-current="page">{estDepartement ? intitule : nom}</li>
+      </ol>
+    </nav>
+    <header class="entete-page">
+      <span class="surtitre">
+        {estDepartement ? `Département ${code}` : "Région"}
+      </span>
+      <h1>{intitule}</h1>
+      <p class="chapeau">
+        {nombre(r.nombre)} {pluriel(r.nombre, "organisation publique analysée", "organisations publiques analysées")}.
+        Score moyen&nbsp;: <strong>{r.moyenne != null ? nombre(Math.round(r.moyenne)) : "—"}/100</strong>
+        {noteMoyenne && <> (note {noteMoyenne})</>}, contre {national.moyenne != null ? nombre(Math.round(national.moyenne)) : "—"}/100
+        en moyenne nationale.
+      </p>
+      <p class="texte-secondaire petit">
+        Campagne du {date(infos.date_campagne)} · <a href="/methodologie/">méthodologie v{infos.version_methodo}</a>
+      </p>
+    </header>
+
+    <div class="territoire-principal">
+      <section aria-labelledby="titre-chiffres">
+        <h2 id="titre-chiffres">En chiffres</h2>
+        <ul class="chiffres-dossier">
+          <li>
+            <strong>{nombre(r.nombre)}</strong>
+            <span>{pluriel(r.nombre, "organisation analysée", "organisations analysées")}</span>
+          </li>
+          <li>
+            <strong>{r.moyenne != null ? nombre(Math.round(r.moyenne)) : "—"}<small>/100</small></strong>
+            <span>
+              score moyen
+              {ecart != null && Math.round(ecart) !== 0 && <> ({ecart > 0 ? "+" : "−"}{nombre(Math.abs(Math.round(ecart)))} par rapport à la France)</>}
+              {ecart != null && Math.round(ecart) === 0 && <> (comme la moyenne nationale)</>}
+            </span>
+          </li>
+          <li>
+            <strong>{formaterPart(r.partA)}</strong>
+            <span>notées A (France&nbsp;: {formaterPart(national.partA)})</span>
+          </li>
+        </ul>
+        <RepartitionNotes repartition={r.repartition} libelle={`Répartition des notes des ${r.nombre} organisations analysées (${intitule})`} />
+        <p class="texte-secondaire petit">
+          Un score faible signale une dépendance à des fournisseurs extra-européens, pas une faute ni
+          un défaut de sécurité. Chaque fiche détaille les preuves et des pistes européennes.
+        </p>
+      </section>
+      <section class="territoire-carte" aria-labelledby="titre-carte-territoire">
+        <h2 id="titre-carte-territoire" class="visuellement-cache">Carte</h2>
+        <div class="cadre-carte">
+          <CarteFrance
+            departements={departements()}
+            codes={codesCarte}
+            choisi={estDepartement ? code : undefined}
+            liens="territoire"
+            titre={estDepartement ? `${nom} et les départements voisins de la région` : `Départements de la région ${nom}`}
+          />
+        </div>
+      </section>
+    </div>
+
+    {
+      sousTerritoires.length > 0 && (
+        <section class="section" aria-labelledby="titre-departements-region">
+          <h2 id="titre-departements-region">Par département</h2>
+          <div class="tableau-defilant">
+            <table class="tableau-cartes">
+              <caption class="visuellement-cache">Départements de la région {nom} : organisations analysées et score moyen</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Département</th>
+                  <th scope="col" class="nombre">Organisations</th>
+                  <th scope="col" class="nombre">Score moyen</th>
+                  <th scope="col">Note moyenne</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sousTerritoires.map((d) => (
+                  <tr>
+                    <td class="cellule-titre"><a href={urlDepartement(d.code)}>{d.nom} ({d.code})</a></td>
+                    <td class="nombre">
+                      {d.export.nombre_organisations}
+                      <span class="suffixe-mobile">{pluriel(d.export.nombre_organisations, "organisation", "organisations")}</span>
+                    </td>
+                    <td class="nombre">
+                      <span class="suffixe-mobile">moyenne </span>
+                      {d.export.score_moyen != null ? `${nombre(d.export.score_moyen, 1)}/100` : "—"}
+                    </td>
+                    <td class="cellule-note">{d.export.note_moyenne && <BadgeNote note={d.export.note_moyenne} />}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      parType.length > 1 && (
+        <section class="section" aria-labelledby="titre-types-territoire">
+          <h2 id="titre-types-territoire">Par type d'organisation</h2>
+          <div class="tableau-defilant">
+            <table class="tableau-cartes">
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col" class="nombre">Organisations</th>
+                  <th scope="col" class="nombre">Score moyen</th>
+                  <th scope="col" class="nombre">Notées A</th>
+                </tr>
+              </thead>
+              <tbody>
+                {parType.map((ligne) => (
+                  <tr>
+                    <td class="cellule-titre"><EtiquetteType type={ligne.type} pluriel /></td>
+                    <td class="nombre">
+                      {ligne.nombre}
+                      <span class="suffixe-mobile">{pluriel(ligne.nombre, "organisation", "organisations")}</span>
+                    </td>
+                    <td class="nombre"><span class="suffixe-mobile">moyenne </span>{ligne.moyenne != null ? `${nombre(ligne.moyenne, 1)}/100` : "—"}</td>
+                    <td class="nombre"><span class="suffixe-mobile">notées A : </span>{formaterPart(ligne.partA)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section" aria-labelledby="titre-organisations-territoire">
+      <h2 id="titre-organisations-territoire">Les organisations analysées</h2>
+      <div class="tableau-defilant">
+        <table class="tableau-cartes">
+          <caption class="visuellement-cache">Organisations analysées ({intitule}), par ordre alphabétique</caption>
+          <thead>
+            <tr>
+              <th scope="col">Organisation</th>
+              <th scope="col">Type</th>
+              {!estDepartement && <th scope="col">Département</th>}
+              <th scope="col" class="nombre">Score</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {liste.map((e) => (
+              <tr>
+                <td class="cellule-titre"><a href={`/organisation/${e.slug}/`}>{e.nom}</a></td>
+                <td><EtiquetteType type={e.type} /></td>
+                {!estDepartement && <td>{e.departement_nom ?? "—"}</td>}
+                <td class="nombre">{e.score}/100</td>
+                <td class="cellule-note"><BadgeNote note={e.note} provisoire={e.note_provisoire} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="territoire-actions">
+        {estDepartement && (
+          <a class="bouton bouton--secondaire" href={`/explorer/?departement=${encodeURIComponent(code)}#organisations`}>
+            Filtrer et trier dans l'explorateur
+          </a>
+        )}
+        <p class="texte-secondaire petit">Une organisation du territoire manque&nbsp;? Vous pouvez demander son analyse passive.</p>
+        <BoutonAnalyse />
+      </div>
+    </section>
+
+    <p class="texte-secondaire petit">
+      Score indicatif, fondé uniquement sur l'empreinte externe et publique (site web, messagerie,
+      DNS, services tiers), selon une <a href="/methodologie/">méthodologie publique et versionnée</a>.
+      Une erreur&nbsp;? <a href="/retrait/">Demandez une correction</a>.
+    </p>
+  </div>
+</Base>

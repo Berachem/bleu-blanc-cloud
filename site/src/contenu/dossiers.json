@@ -1,6 +1,20 @@
 {
   "dossiers": [
     {
+      "slug": "hopitaux",
+      "titre": "Hôpitaux : la dépendance numérique vue de l'extérieur",
+      "resume": "Les CHU et CHR analysés, comparés aux villes, départements, régions et universités : notes, messagerie, hébergement, et les meilleurs scores.",
+      "publie_le": "2026-12-07",
+      "mis_a_jour_le": "2026-12-07"
+    },
+    {
+      "slug": "universites",
+      "titre": "Universités : la dépendance numérique vue de l'extérieur",
+      "resume": "Les universités publiques analysées, comparées aux autres services publics : notes, messagerie, hébergement, et les meilleurs scores.",
+      "publie_le": "2026-12-07",
+      "mis_a_jour_le": "2026-12-07"
+    },
+    {
       "slug": "souverainete-securite",
       "titre": "Souveraineté ≠ sécurité : pourquoi il faut les deux",
       "resume": "Être hébergé en Europe protège de lois étrangères, pas des failles. Ce qu'il faut savoir, et un kit de 5 questions à poser à votre prestataire.",

@@ -3598,3 +3598,131 @@ select:focus {
   font-size: 0.875rem;
   color: var(--texte-secondaire);
 }
+
+/* ---------------------------------------------------------------- Dossiers par type */
+
+.chiffres-dossier {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 0.8rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+}
+.chiffres-dossier li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--rayon-moyen);
+  background: var(--surface);
+  box-shadow: var(--ombre);
+}
+.chiffres-dossier strong {
+  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lien);
+}
+.chiffres-dossier small {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+.chiffres-dossier span {
+  color: var(--texte-secondaire);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.chiffres-dossier__alerte strong {
+  color: var(--accent-rouge);
+}
+.repartition-barre {
+  margin: 0 0 1rem;
+}
+.repartition-barre__piste {
+  display: flex;
+  height: 2.6rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.repartition-barre__segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  font-weight: 700;
+}
+.repartition-barre__legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--texte-secondaire);
+}
+.repartition-barre__legende li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.tableau-comparaison .ligne-courante th,
+.tableau-comparaison .ligne-courante td {
+  background: var(--surface-2, rgb(127 127 127 / 10%));
+  font-weight: 700;
+}
+.meilleurs-scores {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.meilleurs-scores li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+}
+.carte-france path.chemin-choisi {
+  stroke: var(--texte);
+  stroke-width: 2.5;
+}
+
+/* ---------------------------------------------------------------- Pages des territoires */
+
+.territoire-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+@media (max-width: 60rem) {
+  .territoire-principal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.territoire-carte .cadre-carte {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.territoire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  margin-top: 1.2rem;
+}
+.territoire-actions p {
+  margin: 0;
+}
+/* Page d'un département : les voisins sont atténués, le département choisi ressort */
+.carte-france--choix a:not(.departement-choisi) path,
+.carte-france--choix path:not(.chemin-choisi):not(a path) {
+  opacity: 0.4;
+}
+.carte-france--choix a:not(.departement-choisi):hover path,
+.carte-france--choix a:not(.departement-choisi):focus-visible path {
+  opacity: 0.75;
+}

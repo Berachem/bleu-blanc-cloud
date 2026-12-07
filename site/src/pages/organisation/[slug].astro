@@ -22,6 +22,7 @@ import {
   pays,
 } from "../../lib/format";
 import type { Constat } from "../../lib/types";
+import { listeDepartements, urlDepartement } from "../../lib/territoires";
 
 export function getStaticPaths() {
   return index().map((entree) => ({ params: { slug: entree.slug } }));
@@ -29,6 +30,8 @@ export function getStaticPaths() {
 
 const { slug } = Astro.params;
 const org = lireOrganisation(slug as string);
+// Lien vers la page du département seulement si elle existe (département de l'observatoire)
+const avecPageDepartement = Boolean(org.departement && listeDepartements().some((d) => d.code === org.departement));
 const score = org.score;
 // Lien « Et si un de vos fournisseurs tombait ? » (fournisseur principal vérifié)
 const donneesSimulation = simulations();
@@ -93,7 +96,7 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
     <header class="fiche-entete">
       <div>
         <span class="surtitre">
-          <EtiquetteType type={org.type} />{org.departement_nom && ` · ${org.departement_nom}`}
+          <EtiquetteType type={org.type} />{org.departement_nom && org.departement && avecPageDepartement && <> · <a href={urlDepartement(org.departement)}>{org.departement_nom}</a></>}{org.departement_nom && !(org.departement && avecPageDepartement) && ` · ${org.departement_nom}`}
         </span>
         <h1>{org.nom}</h1>
         <div class="fiche-entete__score">
@@ -179,9 +182,17 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
             sont visibles de l'extérieur : les systèmes de soins et les données des patients ne
             sont pas analysés. La note mesure une dépendance à des fournisseurs extra-européens,
             elle ne dit rien du niveau de sécurité (souveraineté ≠ sécurité).
-            <a href="/dossiers/souverainete-securite/">En savoir plus</a>
+            <a href="/dossiers/souverainete-securite/">En savoir plus</a> ·
+            <a href="/dossiers/hopitaux/">Le dossier Hôpitaux</a>
           </p>
         </div>
+      )
+    }
+    {
+      org.type === "universite" && (
+        <p class="texte-secondaire petit">
+          Comment se situent les universités ? <a href="/dossiers/universites/">Le dossier Universités</a>
+        </p>
       )
     }
 

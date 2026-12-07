@@ -10,6 +10,8 @@ import Base from "../mises-en-page/Base.astro";
 import { departements, observatoire } from "../lib/donnees";
 import { nombre } from "../lib/format";
 import { trierTypes } from "../lib/types-organisation";
+import { resumer } from "../lib/statistiques";
+import { listeRegions, organisationsDeLaRegion, urlDepartement, urlRegion } from "../lib/territoires";
 
 // Les analyses sur demande sont exclues (accessibles par la recherche)
 const entrees = [...observatoire()].sort((a, b) => b.score - a.score || a.nom.localeCompare(b.nom, "fr"));
@@ -18,6 +20,8 @@ const avecDonnees = listeDepartements
   .filter((d) => d.nombre_organisations > 0)
   .sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }));
 const types = trierTypes(entrees.map((e) => e.type));
+// Régions : agrégats calculés depuis l'index (page dédiée pour chacune)
+const regions = listeRegions().map((region) => ({ region, ...resumer(organisationsDeLaRegion(region.code)) }));
 const parType = types.map((type) => {
   const membres = entrees.filter((e) => e.type === type);
   return {
@@ -192,6 +196,43 @@ const parType = types.map((type) => {
       </div>
     </section>
 
+    <section class="section section--ancre" id="regions" aria-labelledby="titre-regions">
+      <h2 id="titre-regions">Par région</h2>
+      <div class="tableau-defilant">
+        <table class="tableau-cartes">
+          <caption class="visuellement-cache">
+            Score moyen, note moyenne et nombre d'organisations analysées par région
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Région</th>
+              <th scope="col" class="nombre">Organisations</th>
+              <th scope="col" class="nombre">Score moyen</th>
+              <th scope="col">Note moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              regions.map((ligne) => (
+                <tr>
+                  <td class="cellule-titre"><a href={urlRegion(ligne.region)}>{ligne.region.nom}</a></td>
+                  <td class="nombre">
+                    {ligne.nombre}
+                    <span class="suffixe-mobile">{ligne.nombre > 1 ? "organisations" : "organisation"}</span>
+                  </td>
+                  <td class="nombre">
+                    <span class="suffixe-mobile">moyenne </span>
+                    {ligne.moyenne != null ? `${nombre(ligne.moyenne, 1)}/100` : "—"}
+                  </td>
+                  <td class="cellule-note">{ligne.noteMoyenne && <BadgeNote note={ligne.noteMoyenne} />}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="section section--ancre" id="departements" aria-labelledby="titre-departements">
       <h2 id="titre-departements">Par département</h2>
       <div class="tableau-defilant">
@@ -214,7 +255,7 @@ const parType = types.map((type) => {
                 <tr>
                   <td><span class="suffixe-mobile">Dép. </span>{d.code}</td>
                   <td class="cellule-titre">
-                    <a href={`?departement=${encodeURIComponent(d.code)}#organisations`} data-lien-departement={d.code}>{d.nom}</a>
+                    <a href={urlDepartement(d.code)}>{d.nom}</a>
                   </td>
                   <td class="nombre">
                     {d.nombre_organisations}
