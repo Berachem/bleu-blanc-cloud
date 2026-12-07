@@ -378,7 +378,7 @@ class RapportIA(BaseModel):
 | `/a-propos` | Qui, pourquoi, open source, limites, indépendance vis-à-vis de l'État |
 | `/simulateur` | Simulateur « Et si… ? » (panne d'un fournisseur vérifié ou coupure Cloud Act), préréglages `/simulateur/<slug>` pré-rendus ; totaux seulement, jamais de liste nominative ni d'information de vulnérabilité |
 | `/badge` | Badge « Note A » à intégrer (SVG clair et sombre par fiche, `/badge/<slug>.svg`), proposé aux organisations notées A non provisoire ; modèle de message dans `docs/modele-message-badge.md` |
-| `/dossiers` | Dossiers pédagogiques (« Souveraineté ≠ sécurité », kit imprimable et PDF) ; chiffres injectés depuis les exports |
+| `/dossiers` | Dossiers pédagogiques (« Souveraineté ≠ sécurité », kit imprimable et PDF ; dossiers par type `/dossiers/hopitaux`, `/dossiers/universites` : totaux et meilleurs scores seulement) ; chiffres injectés depuis les exports |
 | `/retrait` | Demande d'exclusion ou droit de réponse (adresse de contact) |
 | `/soutenir` | Dons par simple lien vers Liberapay (aucun script ni cookie) ; règle affichée : un don n'a aucun effet sur les notes ni sur le référentiel |
 | `/mentions-legales` | Éditeur et hébergeur (me demander les informations à afficher) |

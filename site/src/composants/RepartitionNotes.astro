@@ -1,0 +1,38 @@
+---
+// Répartition des notes A à E en barre empilée (proportionnelle), doublée d'une liste
+// lisible par les lecteurs d'écran. La couleur n'est jamais seule : lettre et effectif
+// sont toujours affichés.
+import { NOTES, type NoteLettre } from "../lib/statistiques";
+
+interface Props {
+  repartition: Record<NoteLettre, number>;
+  /** Intitulé accessible, ex. « Répartition des notes des 33 hôpitaux ». */
+  libelle: string;
+}
+const { repartition, libelle } = Astro.props;
+const total = NOTES.reduce((somme, note) => somme + repartition[note], 0);
+const presentes = NOTES.filter((note) => repartition[note] > 0);
+---
+{
+  total > 0 && (
+    <figure class="repartition-barre">
+      <div class="repartition-barre__piste" aria-hidden="true">
+        {presentes.map((note) => (
+          <span class={`repartition-barre__segment note-${note}`} style={`flex: ${repartition[note]}`}>
+            {note}
+          </span>
+        ))}
+      </div>
+      <figcaption>
+        <ul class="repartition-barre__legende" aria-label={libelle}>
+          {NOTES.map((note) => (
+            <li>
+              <span class={`pastille note-${note}`} aria-hidden="true" />
+              Note {note}&nbsp;: <strong>{repartition[note]}</strong>
+            </li>
+          ))}
+        </ul>
+      </figcaption>
+    </figure>
+  )
+}

@@ -1,0 +1,21 @@
+---
+// Dossier « Universités » : chiffres issus des exports (DossierType), contexte propre à
+// l'enseignement supérieur et à la recherche.
+import DossierType from "../../../composants/DossierType.astro";
+---
+<DossierType type="universite" slug="universites" court="Universités" designation="universités publiques">
+  <Fragment slot="contexte">
+    <h2>Pourquoi c'est un enjeu pour l'enseignement supérieur</h2>
+    <p>
+      Une université gère les échanges de dizaines de milliers d'étudiants et de personnels, et
+      les travaux de ses laboratoires. Le choix de sa messagerie et de ses outils en ligne
+      détermine sous quelle loi ces échanges sont gérés : un fournisseur soumis au Cloud Act peut
+      être contraint par la justice américaine de transmettre des données, même hébergées en Europe.
+    </p>
+    <p>
+      Nous ne mesurons que l'empreinte publique : les plateformes internes (environnements
+      numériques de travail, outils de recherche, logiciels de scolarité) ne sont pas visibles de
+      l'extérieur et ne sont pas notées.
+    </p>
+  </Fragment>
+</DossierType>

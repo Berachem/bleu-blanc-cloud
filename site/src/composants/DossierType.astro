@@ -1,0 +1,223 @@
+---
+// Dossier consacré à un type d'organisation (hôpitaux, universités). Tous les chiffres
+// viennent des exports (chiffresType) ; le texte de contexte propre au type est passé dans
+// l'emplacement « contexte ». Règles : totaux uniquement, seuls les meilleurs scores (note A
+// confirmée) sont cités, aucune information exploitable par un attaquant.
+import BadgeNote from "./BadgeNote.astro";
+import EtiquetteType from "./EtiquetteType.astro";
+import RepartitionNotes from "./RepartitionNotes.astro";
+import Base from "../mises-en-page/Base.astro";
+import contenu from "../contenu/dossiers.json";
+import { chiffresType } from "../lib/dossier-type";
+import { date, nombre } from "../lib/format";
+import { formaterPart } from "../lib/statistiques";
+import { typeOrganisation } from "../lib/types-organisation";
+
+interface Props {
+  type: string;
+  slug: string;
+  /** Fil d'Ariane, ex. « Hôpitaux ». */
+  court: string;
+  /** Désignation au pluriel dans les phrases, ex. « hôpitaux universitaires ». */
+  designation: string;
+}
+const { type, slug, court, designation } = Astro.props;
+const dossier = contenu.dossiers.find((d) => d.slug === slug)!;
+const c = chiffresType(type);
+const definition = typeOrganisation(type);
+const r = c.resume;
+const villes = c.villes;
+const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+// « 3 fois plus » seulement si l'écart est net (au moins 1,5 fois)
+// (arrondi à l'unité à partir de 2, au dixième en dessous : « 3 fois », « 1,6 fois »)
+const fois =
+  c.rapportDEVilles == null || c.rapportDEVilles < 1.5
+    ? null
+    : c.rapportDEVilles >= 2
+      ? Math.round(c.rapportDEVilles)
+      : Math.round(c.rapportDEVilles * 10) / 10;
+const fmtFois = (valeur: number) => valeur.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+---
+<Base titre={dossier.titre} description={dossier.resume}>
+  <article class="conteneur prose dossier dossier-type">
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href="/dossiers/">Dossiers</a></li>
+        <li aria-current="page">{court}</li>
+      </ol>
+    </nav>
+    <header class="entete-page">
+      <span class="surtitre"><EtiquetteType type={type} pluriel /> · Dossier</span>
+      <h1>{dossier.titre}</h1>
+      {
+        r.nombre > 0 ? (
+          <p class="chapeau">
+            Nous avons analysé {nombre(r.nombre)} {designation}. {formaterPart(r.partA)} obtiennent la note A,
+            {" "}{formaterPart(r.partDE)} sont notés D ou E{villes && fois ? <>, soit {fmtFois(fois)} fois plus souvent que les villes ({formaterPart(villes.partDE)})</> : null}.
+            Ce que cela veut dire, et ce que cela ne veut pas dire.
+          </p>
+        ) : (
+          <p class="chapeau">Aucun établissement de ce type n'est encore analysé.</p>
+        )
+      }
+      <p class="texte-secondaire petit">
+        Publié le {date(dossier.publie_le)} · mis à jour le {date(dossier.mis_a_jour_le)} ·
+        chiffres de la campagne du {date(c.date)} ·
+        <a href="/methodologie/">méthodologie v{c.versionMethodo}</a>
+      </p>
+    </header>
+
+    <aside class="encadre-hypotheses">
+      <p><strong>Ce que nous mesurons, et ce que nous ne mesurons pas.</strong></p>
+      <ul>
+        <li>
+          Nous mesurons l'<strong>empreinte visible de l'extérieur</strong> : l'hébergement du site
+          web, la messagerie, les noms de domaine (DNS), les services tiers chargés par le site.
+        </li>
+        <li>
+          Nous <strong>ne mesurons pas</strong> les systèmes internes, ni les données hébergées
+          derrière ces services.
+        </li>
+        <li>
+          <strong>Souveraineté ≠ sécurité</strong> : une note D ou E signale une dépendance à des
+          fournisseurs extra-européens, pas un établissement mal protégé.
+          <a href="/dossiers/souverainete-securite/">Pourquoi il faut les deux</a>.
+        </li>
+      </ul>
+    </aside>
+
+    {
+      r.nombre > 0 && (
+        <>
+          <h2>Les chiffres clés</h2>
+          <ul class="chiffres-dossier">
+            <li>
+              <strong>{nombre(r.nombre)}</strong>
+              <span>{designation} analysés</span>
+            </li>
+            <li>
+              <strong>{r.moyenne != null ? nombre(Math.round(r.moyenne)) : "—"}<small>/100</small></strong>
+              <span>
+                score moyen
+                {villes?.moyenne != null && type !== "commune" && <> (villes : {nombre(Math.round(villes.moyenne))}/100)</>}
+              </span>
+            </li>
+            <li>
+              <strong>{formaterPart(r.partA)}</strong>
+              <span>notés A ({nombre(r.repartition.A)})</span>
+            </li>
+            <li class="chiffres-dossier__alerte">
+              <strong>{formaterPart(r.partDE)}</strong>
+              <span>notés D ou E ({nombre(r.repartition.D + r.repartition.E)})</span>
+            </li>
+          </ul>
+          <RepartitionNotes
+            repartition={r.repartition}
+            libelle={`Répartition des notes des ${r.nombre} ${designation} analysés`}
+          />
+          {c.provisoires > 0 && (
+            <p class="texte-secondaire petit">
+              Dont {nombre(c.provisoires)} {pluriel(c.provisoires, "note provisoire", "notes provisoires")} :
+              une partie des critères n'a pas encore pu être évaluée.
+            </p>
+          )}
+
+          <h2>Par rapport aux autres services publics</h2>
+          <div class="tableau-defilant">
+            <table class="tableau-cartes tableau-comparaison">
+              <caption class="visuellement-cache">
+                Comparaison des {designation} avec les autres types d'organisations analysées
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Type</th>
+                  <th scope="col" class="nombre">Analysés</th>
+                  <th scope="col" class="nombre">Score moyen</th>
+                  <th scope="col" class="nombre">Notés A</th>
+                  <th scope="col" class="nombre">Notés D ou E</th>
+                  <th scope="col" class="nombre">Messagerie de niveau D</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.comparaison.map((ligne) => (
+                  <tr class:list={[ligne.type === type && "ligne-courante"]} aria-current={ligne.type === type ? "true" : undefined}>
+                    <th scope="row"><EtiquetteType type={ligne.type} pluriel /></th>
+                    <td class="nombre">{nombre(ligne.nombre)}<span class="suffixe-mobile"> analysés</span></td>
+                    <td class="nombre"><span class="suffixe-mobile">moyenne </span>{ligne.moyenne != null ? `${nombre(ligne.moyenne, 1)}/100` : "—"}</td>
+                    <td class="nombre"><span class="suffixe-mobile">notés A : </span>{formaterPart(ligne.partA)}</td>
+                    <td class="nombre"><span class="suffixe-mobile">notés D ou E : </span>{formaterPart(ligne.partDE)}</td>
+                    <td class="nombre"><span class="suffixe-mobile">messagerie de niveau D : </span>{ligne.partMessagerieD != null ? formaterPart(ligne.partMessagerieD) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="texte-secondaire petit">
+            Messagerie de niveau D : messagerie confiée à un fournisseur soumis au Cloud Act ou à une
+            loi extraterritoriale équivalente, parmi les organisations dont la messagerie est identifiée.
+          </p>
+
+          <h2>Messagerie et hébergement</h2>
+          <ul>
+            {c.messagerieD && (
+              <li>
+                <strong>{formaterPart(c.messagerieD.part)}</strong> des {designation} dont la messagerie
+                est identifiée ({nombre(c.messagerieD.evaluees)}) la confient à un fournisseur soumis au
+                Cloud Act ou à une loi équivalente{villes?.partMessagerieD != null && type !== "commune" && <>, contre {formaterPart(villes.partMessagerieD)} des villes</>}.
+              </li>
+            )}
+            {c.hebergementEuropeen && (
+              <li>
+                <strong>{formaterPart(c.hebergementEuropeen.part)}</strong> des sites dont l'hébergeur est
+                identifié ({nombre(c.hebergementEuropeen.evaluees)}) sont hébergés chez un acteur européen
+                (siège et maison mère dans l'Union européenne).
+              </li>
+            )}
+          </ul>
+        </>
+      )
+    }
+
+    <slot name="contexte" />
+
+    {
+      c.meilleurs.length > 0 && (
+        <>
+          <h2>Les meilleurs scores</h2>
+          <p>
+            {nombre(c.notesAConfirmees)} {pluriel(c.notesAConfirmees, "établissement obtient", "établissements obtiennent")} la
+            note A (hors notes provisoires). La preuve que c'est possible. Les meilleurs scores :
+          </p>
+          <ol class="meilleurs-scores">
+            {c.meilleurs.map((m) => (
+              <li>
+                <BadgeNote note={m.note} />
+                <a href={`/organisation/${m.slug}/`}>{m.nom}</a>
+                <span class="texte-secondaire">{m.score}/100</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )
+    }
+
+    <h2>Et maintenant ?</h2>
+    <ul>
+      <li>
+        <a href={`/explorer/?type=${encodeURIComponent(type)}#organisations`}>
+          Consultez la fiche de chaque {definition.libelle.toLowerCase()}</a>, avec le détail des preuves et des pistes européennes.
+      </li>
+      <li>Les alternatives françaises et européennes pour la <a href="/alternatives/#messagerie">messagerie</a> et l'<a href="/alternatives/#hebergement">hébergement</a>.</li>
+      <li><a href="/simulateur/">Testez un scénario de panne ou de coupure</a> avec le simulateur.</li>
+      <li>
+        Vous travaillez dans l'un de ces établissements et constatez une erreur ?
+        <a href="/retrait/">Demandez une correction</a> : nous répondons sous 30 jours.
+      </li>
+    </ul>
+    <p class="texte-secondaire petit">
+      Score indicatif, fondé uniquement sur l'empreinte externe et publique, selon une
+      <a href="/methodologie/">méthodologie publique et versionnée</a>. Un score faible signale une
+      dépendance, pas une faute.
+    </p>
+  </article>
+</Base>

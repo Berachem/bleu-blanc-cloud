@@ -1,0 +1,29 @@
+---
+// Dossier « Hôpitaux » : chiffres issus des exports (DossierType), contexte propre à la santé.
+import DossierType from "../../../composants/DossierType.astro";
+---
+<DossierType type="hopital" slug="hopitaux" court="Hôpitaux" designation="hôpitaux universitaires et régionaux">
+  <Fragment slot="contexte">
+    <h2>Pourquoi c'est un enjeu pour la santé</h2>
+    <p>
+      Un hôpital échange chaque jour avec des patients, des laboratoires, des partenaires et les
+      autorités de santé. Le choix de sa messagerie et de ses outils en ligne détermine sous quelle
+      loi ces échanges sont gérés : un fournisseur soumis au Cloud Act peut être contraint par la
+      justice américaine de transmettre des données, même hébergées en Europe.
+    </p>
+    <p>
+      Les données de santé hébergées pour le compte d'un établissement relèvent d'un cadre
+      spécifique : la certification <strong>HDS</strong> (hébergeur de données de santé), suivie par
+      l'<a href="https://esante.gouv.fr/">Agence du numérique en santé</a>. Nous ne la vérifions pas :
+      elle concerne des systèmes que l'on ne voit pas de l'extérieur.
+    </p>
+    <aside class="encadre-hypotheses">
+      <p>
+        <strong>Les hôpitaux sont régulièrement visés par des cyberattaques.</strong> C'est pourquoi
+        ce dossier ne publie que des totaux, et aucun détail technique par établissement qui pourrait
+        servir à un attaquant. Les fiches détaillées ne décrivent que des éléments publics et
+        visibles par tous.
+      </p>
+    </aside>
+  </Fragment>
+</DossierType>

@@ -179,9 +179,17 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
             sont visibles de l'extérieur : les systèmes de soins et les données des patients ne
             sont pas analysés. La note mesure une dépendance à des fournisseurs extra-européens,
             elle ne dit rien du niveau de sécurité (souveraineté ≠ sécurité).
-            <a href="/dossiers/souverainete-securite/">En savoir plus</a>
+            <a href="/dossiers/souverainete-securite/">En savoir plus</a> ·
+            <a href="/dossiers/hopitaux/">Le dossier Hôpitaux</a>
           </p>
         </div>
+      )
+    }
+    {
+      org.type === "universite" && (
+        <p class="texte-secondaire petit">
+          Comment se situent les universités ? <a href="/dossiers/universites/">Le dossier Universités</a>
+        </p>
       )
     }
 
