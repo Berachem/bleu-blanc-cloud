@@ -1,0 +1,27 @@
+---
+// Page d'une région (une par région ayant au moins une organisation analysée).
+import Territoire from "../../composants/Territoire.astro";
+import {
+  codesDepartementsDeLaRegion,
+  listeDepartements,
+  listeRegions,
+  organisationsDeLaRegion,
+  type Region,
+} from "../../lib/territoires";
+
+export function getStaticPaths() {
+  return listeRegions().map((region) => ({ params: { slug: region.slug }, props: { region } }));
+}
+const { region } = Astro.props as { region: Region };
+const sousTerritoires = listeDepartements().filter((d) => d.region?.code === region.code);
+const codes = codesDepartementsDeLaRegion(region.code);
+---
+<Territoire
+  niveau="region"
+  nom={region.nom}
+  code={region.code}
+  region={region}
+  entrees={organisationsDeLaRegion(region.code)}
+  codesCarte={codes.length ? codes : sousTerritoires.map((d) => d.code)}
+  sousTerritoires={sousTerritoires}
+/>

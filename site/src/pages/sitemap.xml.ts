@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { SITE } from "../config";
 import { meta, observatoire } from "../lib/donnees";
 import { prereglages } from "../lib/simulateur";
+import { listeDepartements, listeRegions, urlDepartement, urlRegion } from "../lib/territoires";
 
 // Plan du site pour les moteurs de recherche (protocole sitemaps.org), généré au build sans
 // dépendance. Seules les fiches de l'observatoire y figurent : les fiches d'analyses sur
@@ -38,6 +39,8 @@ export const GET: APIRoute = () => {
   const lignes = [
     ...PAGES_FIXES.map(({ chemin, campagne }) => url(chemin, campagne ? date_campagne : undefined)),
     ...prereglages().map((p) => url(`/simulateur/${p.slug}/`, date_campagne)),
+    ...listeRegions().map((r) => url(urlRegion(r), date_campagne)),
+    ...listeDepartements().map((d) => url(urlDepartement(d.code), date_campagne)),
     ...[...observatoire()]
       .sort((a, b) => a.slug.localeCompare(b.slug))
       .map((e) => url(`/organisation/${encodeURIComponent(e.slug)}/`, e.date_scan)),

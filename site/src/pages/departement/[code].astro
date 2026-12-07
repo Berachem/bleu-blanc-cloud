@@ -1,0 +1,24 @@
+---
+// Page d'un département (une par département ayant au moins une organisation analysée).
+import Territoire from "../../composants/Territoire.astro";
+import {
+  codesDepartementsDeLaRegion,
+  listeDepartements,
+  organisationsDuDepartement,
+  type Departement,
+} from "../../lib/territoires";
+
+export function getStaticPaths() {
+  return listeDepartements().map((departement) => ({ params: { code: departement.code }, props: { departement } }));
+}
+const { departement } = Astro.props as { departement: Departement };
+const voisins = departement.region ? codesDepartementsDeLaRegion(departement.region.code) : [];
+---
+<Territoire
+  niveau="departement"
+  nom={departement.nom}
+  code={departement.code}
+  region={departement.region}
+  entrees={organisationsDuDepartement(departement.code)}
+  codesCarte={voisins.length ? voisins : [departement.code]}
+/>

@@ -373,6 +373,7 @@ class RapportIA(BaseModel):
 | `/` | Accueil : accroche, recherche, chiffres clés, carte, derniers scans |
 | `/explorer` | Carte des départements, liste filtrable des organisations (pastilles par type), moyennes par type et par département (fusion des anciennes `/carte` et `/classements`, qui redirigent en gardant les filtres) |
 | `/organisation/[slug]` | Page détaillée (générée au build) |
+| `/departement/[code]`, `/region/[nom]` | Pages des territoires (générées au build pour chaque territoire analysé) : chiffres, comparaison nationale, carte zoomée, organisations par ordre alphabétique (jamais un classement) |
 | `/methodologie` | Contenu de `docs/methodologie.md` + version |
 | `/alternatives` | Alternatives françaises et européennes par catégorie |
 | `/a-propos` | Qui, pourquoi, open source, limites, indépendance vis-à-vis de l'État |
