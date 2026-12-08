@@ -1,0 +1,66 @@
+---
+// « Marge de progression » d'une fiche : ce que rapporterait le passage de chaque catégorie à
+// un fournisseur européen (niveau A), et le chemin le plus court vers la note A. Des pistes,
+// pas des reproches : la section n'apparaît que s'il y a au moins un point à gagner.
+import BadgeNote from "./BadgeNote.astro";
+import { LIBELLES_CATEGORIES } from "../lib/format";
+import { margeProgression, type CategorieScore } from "../lib/progression";
+import type { Categorie } from "../lib/types";
+
+interface Props {
+  detail: CategorieScore[];
+  scoreActuel: number;
+  noteActuelle: string;
+}
+const { detail, scoreActuel, noteActuelle } = Astro.props;
+const marge = margeProgression(detail);
+const ACTIONS: Record<string, string> = {
+  hebergement: "Héberger le site chez un fournisseur européen",
+  messagerie: "Confier la messagerie à un fournisseur européen",
+  dns: "Confier les DNS (noms de domaine) à un fournisseur européen",
+  suites_saas: "Remplacer les suites collaboratives soumises au Cloud Act",
+  services_tiers: "Remplacer les services tiers extra-européens chargés par le site",
+  mesure_audience: "Passer à une mesure d'audience européenne ou auto-hébergée",
+};
+const action = (categorie: string) =>
+  ACTIONS[categorie] ?? LIBELLES_CATEGORIES[categorie as Categorie] ?? categorie;
+---
+{
+  marge.pistes.length > 0 && (
+    <section class="section apparition marge" aria-labelledby="titre-marge">
+      <h2 id="titre-marge">Marge de progression</h2>
+      <p class="texte-secondaire">
+        Ce que rapporterait chaque changement, si le service concerné passait chez un fournisseur
+        européen (niveau A). Score actuel : <strong>{scoreActuel}/100</strong> (note {noteActuelle}).
+      </p>
+      {
+        marge.cumul && (
+          <p class="marge__cumul carte">
+            En agissant sur les <strong>{marge.cumul.nombre} premières pistes</strong>, le score passerait
+            de {scoreActuel} à <strong>{marge.cumul.scoreApres}/100</strong><BadgeNote note={marge.cumul.noteApres} />
+          </p>
+        )
+      }
+      <ol class="marge__pistes">
+        {marge.pistes.map((piste) => (
+          <li class="carte">
+            <span class="marge__action">
+              <strong>{action(piste.categorie)}</strong>
+              <a class="petit" href={`/alternatives/#${piste.categorie}`}>Voir les alternatives</a>
+            </span>
+            <span class="marge__gain">+{piste.gain}&nbsp;points</span>
+            <span class="marge__apres">
+              <span class="visuellement-cache">Score après ce changement :</span>
+              {piste.scoreApres}/100 <BadgeNote note={piste.noteApres} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="texte-secondaire petit">
+        Simulation selon la <a href="/methodologie/">méthodologie publique</a>, à partir des seules
+        catégories évaluées sur cette fiche. Elle ne tient pas compte du coût ni de la difficulté
+        d'une migration.
+      </p>
+    </section>
+  )
+}
