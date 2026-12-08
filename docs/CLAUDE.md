@@ -394,6 +394,7 @@ class RapportIA(BaseModel):
 ### Page organisation
 - Grand badge de note (A à E) + score sur 100 + date du scan + version de la méthodologie.
 - Détail par catégorie (barres de progression).
+- Marge de progression : gain de points si chaque catégorie passait au niveau A, et nombre minimal de pistes pour atteindre la note A (simulation sur la formule du score, sans IA).
 - Liste des constats avec preuve dépliable.
 - Rapport IA (avec mention de transparence).
 - Alternatives proposées.
