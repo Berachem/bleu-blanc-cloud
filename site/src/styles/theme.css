@@ -2228,6 +2228,34 @@ select:focus {
 .recherche__resultats li + li {
   border-top: 1px solid var(--bordure);
 }
+/* Apparition : le panneau s'ouvre en fondu (à chaque passage de vide à rempli), puis les
+   nouveaux résultats arrivent en cascade. Les résultats déjà affichés ne bougent pas. */
+.recherche__resultats:not(:empty) {
+  animation: recherche-ouverture 0.22s var(--adouci) both;
+  transform-origin: top center;
+}
+.recherche__resultat--nouveau {
+  animation: recherche-resultat 0.28s var(--adouci) both;
+  animation-delay: calc(min(var(--rang, 0), 7) * 35ms);
+}
+@keyframes recherche-ouverture {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+@keyframes recherche-resultat {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recherche__resultats:not(:empty),
+  .recherche__resultat--nouveau {
+    animation: none;
+  }
+}
 
 /* ---------------------------------------------------------------- Tableaux */
 
