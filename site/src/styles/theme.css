@@ -3762,3 +3762,153 @@ select:focus {
 .carte-france--choix a:not(.departement-choisi):focus-visible path {
   opacity: 0.75;
 }
+
+/* ---------------------------------------------------------------- Comparateur */
+
+.comparateur__choix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "a inverser b";
+  align-items: end;
+  gap: 0.8rem 1rem;
+}
+.comparateur__selecteur {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+}
+.comparateur__selecteur[data-selecteur="a"] {
+  grid-area: a;
+}
+.comparateur__selecteur[data-selecteur="b"] {
+  grid-area: b;
+}
+.comparateur__inverser {
+  grid-area: inverser;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.comparateur__selecteur label {
+  font-weight: 700;
+}
+.comparateur__suggestions {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0.3rem 0;
+  border-radius: var(--rayon-moyen);
+  background: var(--surface);
+  box-shadow: var(--ombre-forte);
+  animation: recherche-ouverture 0.2s var(--adouci) both;
+}
+.comparateur__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+.comparateur__option:hover,
+.comparateur__option[aria-selected="true"] {
+  background: var(--surface-2);
+}
+.comparateur__vide {
+  padding: 0.55rem 0.9rem;
+}
+.comparateur__synthese {
+  font-size: 1.1rem;
+  max-width: 48rem;
+}
+.tableau-comparateur th[scope="row"] {
+  text-align: left;
+  white-space: normal;
+}
+.tableau-comparateur thead th {
+  vertical-align: bottom;
+}
+.tableau-comparateur thead a {
+  font-size: 1.05rem;
+}
+.comparateur__cellule {
+  min-width: 11rem;
+}
+.comparateur__piste {
+  display: inline-block;
+  width: 6.5rem;
+  height: 0.6rem;
+  margin-right: 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.comparateur__barre {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.comparateur__valeur {
+  font-variant-numeric: tabular-nums;
+}
+.comparateur__global td,
+.comparateur__global th {
+  font-size: 1.05rem;
+}
+.comparateur__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+@media (max-width: 40rem) {
+  .tableau-defilant .tableau-comparateur {
+    min-width: 0;
+    width: 100%;
+  }
+  .tableau-comparateur th,
+  .tableau-comparateur td {
+    padding-inline: 0.45rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .tableau-comparateur th {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+  }
+  .tableau-comparateur .recherche__type {
+    white-space: normal;
+  }
+  .comparateur__cellule {
+    min-width: 0;
+  }
+  .comparateur__piste {
+    display: block;
+    width: 100%;
+    max-width: 6rem;
+    margin: 0 0 0.3rem;
+  }
+  .comparateur__choix {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "a" "b" "inverser";
+  }
+  .comparateur__inverser {
+    justify-self: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comparateur__suggestions {
+    animation: none;
+  }
+}
+.lien-comparer {
+  margin: 0.6rem 0 0;
+  font-weight: 700;
+}
