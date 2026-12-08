@@ -113,6 +113,9 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
             </p>
             <p class="texte-secondaire" style="margin: 0; max-width: 28rem">{descriptionNote(score.note)}</p>
             {score.provisoire && <p style="margin: 0.6rem 0 0"><span class="etiquette-provisoire">note provisoire</span></p>}
+            <p class="lien-comparer">
+              <a href={`/comparer/?a=${encodeURIComponent(org.slug)}`}>Comparer avec une autre organisation&nbsp;→</a>
+            </p>
             {
               org.rapport_ia && (
                 <a class="badge-ia" href="#rapport-ia" data-lien-rapport>

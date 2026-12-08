@@ -1,0 +1,297 @@
+---
+// Comparateur : deux organisations côte à côte, catégorie par catégorie. Page statique ;
+// l'index léger (/comparer.json) est chargé à la demande, la comparaison est calculée dans le
+// navigateur et l'adresse (?a=…&b=…) se partage. Ton factuel : des écarts, pas un palmarès.
+import Base from "../mises-en-page/Base.astro";
+---
+<Base
+  titre="Comparer deux organisations"
+  description="Comparez la dépendance numérique de deux organisations publiques, catégorie par catégorie : hébergement, messagerie, DNS, services tiers, mesure d'audience."
+>
+  <div class="conteneur comparateur" data-comparateur>
+    <header class="entete-page">
+      <span class="surtitre">Outil</span>
+      <h1>Comparer deux organisations</h1>
+      <p class="chapeau">
+        Votre ville et sa voisine, deux hôpitaux, deux universités… Choisissez deux organisations
+        pour voir, catégorie par catégorie, où se situent les écarts.
+      </p>
+    </header>
+
+    <noscript>
+      <p class="carte">
+        Le comparateur a besoin de JavaScript. Vous pouvez consulter chaque fiche depuis
+        <a href="/explorer/">l'explorateur</a>.
+      </p>
+    </noscript>
+
+    <form class="comparateur__choix" onsubmit="return false">
+      {
+        (["a", "b"] as const).map((cote) => (
+          <div class="comparateur__selecteur" data-selecteur={cote}>
+            <label for={`comparer-${cote}`}>{cote === "a" ? "Première organisation" : "Deuxième organisation"}</label>
+            <input
+              id={`comparer-${cote}`}
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Une ville, un hôpital, une université…"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls={`suggestions-${cote}`}
+              aria-describedby="consigne-comparateur"
+            />
+            <ul id={`suggestions-${cote}`} class="comparateur__suggestions" role="listbox" hidden></ul>
+          </div>
+        ))
+      }
+      <button type="button" class="bouton bouton--secondaire comparateur__inverser" data-inverser aria-label="Inverser les deux organisations">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"></path></svg>
+        <span>Inverser</span>
+      </button>
+    </form>
+    <p id="consigne-comparateur" class="texte-secondaire petit">
+      Tapez au moins deux lettres, puis choisissez dans la liste (flèches et Entrée au clavier).
+    </p>
+
+    <section class="section comparateur__resultat" data-resultat hidden aria-labelledby="titre-resultat" aria-live="polite">
+      <h2 id="titre-resultat">Résultat</h2>
+      <p class="comparateur__synthese" data-synthese></p>
+      <div class="tableau-defilant">
+        <table class="tableau-comparateur" data-tableau>
+          <caption class="visuellement-cache">Scores des deux organisations, catégorie par catégorie</caption>
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="texte-secondaire petit">
+        Scores sur 100 par catégorie, selon la <a href="/methodologie/">méthodologie publique</a>
+        (poids entre parenthèses). Score indicatif, fondé uniquement sur l'empreinte externe et
+        publique ; une catégorie « non évaluée » est exclue du score de l'organisation.
+      </p>
+      <p class="comparateur__actions">
+        <button type="button" class="bouton bouton--secondaire" data-copier>Copier le lien de cette comparaison</button>
+        <span class="texte-secondaire petit" data-copie-etat aria-live="polite"></span>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { comparer, differencesPrincipales, phraseSynthese, type IndexComparaison, type LigneComparaison } from "../lib/comparaison";
+  import { rechercher, type LigneOrganisation } from "../lib/recherche";
+  import { noteDepuisScore } from "../lib/statistiques";
+  import { svgType, typeOrganisation } from "../lib/types-organisation";
+
+  document.addEventListener("astro:page-load", () => {
+    const racine = document.querySelector<HTMLElement>("[data-comparateur]");
+    if (!racine) return;
+    let index: Promise<IndexComparaison> | null = null;
+    const charger = () =>
+      (index ??= fetch("/comparer.json").then((reponse) => reponse.json() as Promise<IndexComparaison>));
+    const choix: Record<"a" | "b", LigneComparaison | null> = { a: null, b: null };
+    const resultat = racine.querySelector<HTMLElement>("[data-resultat]")!;
+    const tableau = racine.querySelector<HTMLTableElement>("[data-tableau]")!;
+
+    const element = <K extends keyof HTMLElementTagNameMap>(balise: K, classe = "", texte = "") => {
+      const e = document.createElement(balise);
+      if (classe) e.className = classe;
+      if (texte) e.textContent = texte;
+      return e;
+    };
+    const badge = (note: string, provisoire = false) => {
+      const b = element("span", `badge note-${note}${provisoire ? " badge--provisoire" : ""}`, note);
+      b.setAttribute("aria-hidden", "true");
+      return b;
+    };
+    /** Cellule « score de catégorie » : barre proportionnelle et valeur, ou « non évaluée ». */
+    const celluleScore = (valeur: number | null) => {
+      const td = element("td", "comparateur__cellule");
+      if (valeur == null) {
+        td.append(element("span", "texte-secondaire petit", "non évaluée"));
+        return td;
+      }
+      const piste = element("span", "comparateur__piste");
+      piste.setAttribute("aria-hidden", "true");
+      const barre = element("span", `comparateur__barre note-${noteDepuisScore(valeur)}`);
+      barre.style.width = `${Math.max(valeur, 2)}%`;
+      piste.append(barre);
+      td.append(piste, element("span", "comparateur__valeur", `${valeur}/100`));
+      return td;
+    };
+
+    const afficher = async () => {
+      const params = new URLSearchParams();
+      if (choix.a) params.set("a", choix.a[0]);
+      if (choix.b) params.set("b", choix.b[0]);
+      history.replaceState(null, "", params.size ? `?${params}` : location.pathname);
+      const { a, b } = choix;
+      if (!a || !b) {
+        resultat.hidden = true;
+        return;
+      }
+      const donnees = await charger();
+      const { categories } = comparer(donnees, a, b);
+      // En-tête : les deux organisations (lien vers la fiche, type, note)
+      const entete = element("tr");
+      entete.append(element("th", "", "Catégorie"));
+      for (const org of [a, b]) {
+        const th = element("th");
+        th.scope = "col";
+        const lien = element("a", "", org[1]);
+        lien.href = `/organisation/${org[0]}/`;
+        const type = element("span", `type-organisation type--${org[2]} recherche__type`);
+        type.innerHTML = svgType(org[2], 2);
+        type.append(typeOrganisation(org[2]).libelle);
+        th.append(lien, element("br"), type);
+        entete.append(th);
+      }
+      tableau.tHead!.replaceChildren(entete);
+      const lignes: HTMLTableRowElement[] = [];
+      const global = element("tr", "comparateur__global");
+      const titreGlobal = element("th", "", "Score global");
+      titreGlobal.scope = "row";
+      global.append(titreGlobal);
+      for (const org of [a, b]) {
+        const td = element("td", "comparateur__cellule");
+        td.append(badge(org[5], Boolean(org[6])), element("strong", "", ` ${org[4]}/100`));
+        if (org[6]) td.append(element("span", "texte-secondaire petit", " (provisoire)"));
+        global.append(td);
+      }
+      lignes.push(global);
+      donnees.categories.forEach(([, libelle, poids], rang) => {
+        const tr = element("tr");
+        const th = element("th", "", libelle);
+        th.scope = "row";
+        th.append(element("span", "texte-secondaire petit", ` (${poids})`));
+        tr.append(th, celluleScore(categories[rang].a), celluleScore(categories[rang].b));
+        lignes.push(tr);
+      });
+      tableau.tBodies[0].replaceChildren(...lignes);
+      // Synthèse factuelle : écart global, puis les catégories qui font la différence
+      const synthese = racine.querySelector<HTMLElement>("[data-synthese]")!;
+      synthese.replaceChildren(phraseSynthese(a, b));
+      const differences = differencesPrincipales(categories);
+      if (differences.length > 0) {
+        synthese.append(
+          ` L'écart vient surtout de : ${differences
+            .map((d) => `${d.libelle.toLowerCase()} (${d.a}/100 contre ${d.b}/100)`)
+            .join(" et ")}.`,
+        );
+      }
+      resultat.hidden = false;
+    };
+
+    // Sélecteurs : liste de suggestions (combobox ARIA), flèches pour parcourir, Entrée pour choisir
+    for (const bloc of racine.querySelectorAll<HTMLElement>("[data-selecteur]")) {
+      const cote = bloc.dataset.selecteur as "a" | "b";
+      const champ = bloc.querySelector("input")!;
+      const liste = bloc.querySelector("ul")!;
+      let options: LigneComparaison[] = [];
+      let active = -1;
+      const fermer = () => {
+        liste.hidden = true;
+        liste.replaceChildren();
+        champ.setAttribute("aria-expanded", "false");
+        champ.removeAttribute("aria-activedescendant");
+        active = -1;
+      };
+      const activer = (rang: number) => {
+        active = rang;
+        [...liste.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === rang)));
+        if (rang >= 0) champ.setAttribute("aria-activedescendant", `option-${cote}-${rang}`);
+        else champ.removeAttribute("aria-activedescendant");
+      };
+      const choisir = (org: LigneComparaison) => {
+        choix[cote] = org;
+        champ.value = org[1];
+        fermer();
+        void afficher();
+      };
+      champ.addEventListener("focus", () => void charger(), { once: true });
+      champ.addEventListener("input", async () => {
+        choix[cote] = null;
+        const saisie = champ.value;
+        if (saisie.trim().length < 2) {
+          fermer();
+          void afficher();
+          return;
+        }
+        const donnees = await charger();
+        if (champ.value !== saisie) return;
+        const parSlug = new Map(donnees.organisations.map((o) => [o[0], o]));
+        // Même moteur que la barre de recherche (pertinence, fautes de frappe), sans territoires
+        const lignes: LigneOrganisation[] = donnees.organisations.map((o) => [o[0], o[1], o[3], o[5], o[4], "", o[6], o[2]]);
+        options = rechercher({ organisations: lignes, territoires: [] }, saisie, 6)
+          .map((r) => parSlug.get(r.ligne[0] as string))
+          .filter((o): o is LigneComparaison => Boolean(o));
+        liste.replaceChildren(
+          ...options.map((org, rang) => {
+            const li = element("li", "comparateur__option");
+            li.id = `option-${cote}-${rang}`;
+            li.setAttribute("role", "option");
+            li.setAttribute("aria-selected", "false");
+            li.append(badge(org[5], Boolean(org[6])), element("span", "", `${org[1]}${org[3] ? ` · ${org[3]}` : ""}`));
+            li.addEventListener("mousedown", (evenement) => {
+              evenement.preventDefault();
+              choisir(org);
+            });
+            return li;
+          }),
+        );
+        if (options.length === 0) liste.append(element("li", "texte-secondaire petit comparateur__vide", "Aucune organisation trouvée"));
+        liste.hidden = false;
+        champ.setAttribute("aria-expanded", "true");
+        activer(-1);
+      });
+      champ.addEventListener("keydown", (evenement) => {
+        if (liste.hidden || options.length === 0) return;
+        if (evenement.key === "ArrowDown" || evenement.key === "ArrowUp") {
+          evenement.preventDefault();
+          const pas = evenement.key === "ArrowDown" ? 1 : -1;
+          activer((active + pas + options.length) % options.length);
+        } else if (evenement.key === "Enter") {
+          evenement.preventDefault();
+          choisir(options[Math.max(active, 0)]);
+        } else if (evenement.key === "Escape") {
+          fermer();
+        }
+      });
+      champ.addEventListener("blur", () => setTimeout(fermer, 100));
+    }
+
+    racine.querySelector("[data-inverser]")?.addEventListener("click", () => {
+      [choix.a, choix.b] = [choix.b, choix.a];
+      const [champA, champB] = [...racine.querySelectorAll<HTMLInputElement>("[data-selecteur] input")];
+      [champA.value, champB.value] = [choix.a?.[1] ?? champB.value, choix.b?.[1] ?? champA.value];
+      void afficher();
+    });
+
+    const etatCopie = racine.querySelector<HTMLElement>("[data-copie-etat]")!;
+    racine.querySelector("[data-copier]")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        etatCopie.textContent = "Lien copié.";
+      } catch {
+        etatCopie.textContent = `Lien : ${location.href}`;
+      }
+    });
+
+    // Adresse partagée (?a=…&b=…) : comparaison affichée dès le chargement
+    const params = new URLSearchParams(location.search);
+    if (params.get("a") || params.get("b")) {
+      void charger().then((donnees) => {
+        const champs = racine.querySelectorAll<HTMLInputElement>("[data-selecteur] input");
+        (["a", "b"] as const).forEach((cote, rang) => {
+          const org = donnees.organisations.find((o) => o[0] === params.get(cote));
+          if (org) {
+            choix[cote] = org;
+            champs[rang].value = org[1];
+          }
+        });
+        void afficher();
+      });
+    }
+  });
+</script>

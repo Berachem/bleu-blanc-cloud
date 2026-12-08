@@ -10,6 +10,7 @@ import { listeDepartements, listeRegions, urlDepartement, urlRegion } from "../l
 const PAGES_FIXES: { chemin: string; campagne?: boolean }[] = [
   { chemin: "/", campagne: true },
   { chemin: "/explorer/", campagne: true },
+  { chemin: "/comparer/" },
   { chemin: "/simulateur/", campagne: true },
   { chemin: "/dossiers/" },
   { chemin: "/dossiers/souverainete-securite/", campagne: true },
