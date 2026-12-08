@@ -2228,6 +2228,9 @@ select:focus {
 .recherche__resultats li + li {
   border-top: 1px solid var(--bordure);
 }
+.recherche__message {
+  padding: 0.8rem 1rem;
+}
 /* Lettres tapées en gras dans les noms trouvés */
 .recherche__surligne {
   font-weight: 700;

@@ -1,5 +1,7 @@
 ---
 // Recherche instantanée : l'index léger (/recherche.json) n'est chargé qu'à la première saisie.
+// Elle trouve les organisations et les territoires (départements, régions), tolère les fautes
+// de frappe et se parcourt au clavier (flèches, Échap).
 // C'est aussi un formulaire : Entrée (ou « Rechercher ») ouvre la liste filtrée (Explorer),
 // y compris sans JavaScript.
 // Variantes : « accroche » (page d'accueil : champ en pilule et bouton, sans libellé visible)
@@ -32,7 +34,7 @@ const avecAide = variante !== "accroche";
         autocomplete="off"
         spellcheck="false"
         placeholder="Une ville, un hôpital, une université…"
-        aria-describedby={avecAide ? `${identifiant}-aide` : undefined}
+        aria-describedby={avecAide ? `${identifiant}-aide ${identifiant}-clavier` : `${identifiant}-clavier`}
         aria-controls={`${identifiant}-resultats`}
       />
       <button class="recherche__bouton" type="submit">
@@ -48,24 +50,42 @@ const avecAide = variante !== "accroche";
       )
     }
   </div>
+  <span id={`${identifiant}-clavier`} class="visuellement-cache">
+    Les résultats s'affichent pendant la saisie : flèche vers le bas pour les parcourir, Échap pour revenir au champ.
+  </span>
   <ul id={`${identifiant}-resultats`} class="recherche__resultats" aria-live="polite"></ul>
 </form>
 
 <script>
   import { svgType, typeOrganisation } from "../lib/types-organisation";
   import { passageTrouve } from "../lib/surlignage";
-  type Ligne = [
-    slug: string,
-    nom: string,
-    departement: string,
-    note: string,
-    score: number,
-    domaine: string,
-    provisoire: 0 | 1,
-    type: string,
-  ];
-  const normaliser = (texte: string) =>
-    texte.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  import { rechercher, type IndexRecherche } from "../lib/recherche";
+
+  /** Nom avec les lettres tapées en gras (nœuds texte : aucun HTML injecté). */
+  const nomSurligne = (nom: string, saisie: string): (string | HTMLElement)[] => {
+    const passage = passageTrouve(nom, saisie);
+    if (!passage) return [nom];
+    const gras = document.createElement("strong");
+    gras.className = "recherche__surligne";
+    gras.textContent = nom.slice(...passage);
+    return [nom.slice(0, passage[0]), gras, nom.slice(passage[1])];
+  };
+  const badgeNote = (note: string, provisoire = false) => {
+    const badge = document.createElement("span");
+    badge.className = `badge note-${note}${provisoire ? " badge--provisoire" : ""}`;
+    badge.textContent = note;
+    badge.setAttribute("aria-hidden", "true");
+    return badge;
+  };
+  /** Étiquette avec la direction artistique d'un type (pictogramme, couleur, libellé). */
+  const etiquetteType = (type: string, libelle = typeOrganisation(type).libelle) => {
+    const etiquette = document.createElement("span");
+    etiquette.className = `type-organisation type--${type} recherche__type`;
+    etiquette.innerHTML = svgType(type, 2);
+    etiquette.append(libelle);
+    return etiquette;
+  };
+  const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
   // Relancé après chaque transition de page (View Transitions)
   document.addEventListener("astro:page-load", () => {
@@ -73,9 +93,9 @@ const avecAide = variante !== "accroche";
     const champ = bloc.querySelector("input");
     const liste = bloc.querySelector("ul");
     if (!champ || !liste) continue;
-    let donnees: Promise<Ligne[]> | null = null;
+    let donnees: Promise<IndexRecherche> | null = null;
     const charger = () =>
-      (donnees ??= fetch("/recherche.json").then((reponse) => reponse.json() as Promise<Ligne[]>));
+      (donnees ??= fetch("/recherche.json").then((reponse) => reponse.json() as Promise<IndexRecherche>));
 
     champ.addEventListener("focus", () => void charger(), { once: true });
     // Numéro de la dernière saisie : une recherche terminée après une saisie plus récente
@@ -95,12 +115,11 @@ const avecAide = variante !== "accroche";
     };
     champ.addEventListener("input", async () => {
       const numero = ++derniere;
-      const requete = normaliser(champ.value.trim());
-      if (requete.length < 2) {
+      if (champ.value.trim().length < 2) {
         vider();
         return;
       }
-      const lignes = await charger();
+      const contenu = await charger();
       if (numero !== derniere) return;
       const precedents = affiches;
       affiches = new Set();
@@ -111,29 +130,11 @@ const avecAide = variante !== "accroche";
         if (!precedents.has(cle)) animer(element);
         liste.append(element);
       };
-      // Pertinence : nom exact, nom qui commence par la saisie, mot entier du nom, début d'un
-      // mot, simple présence dans le nom, puis dans le département ou le domaine.
-      // « paris » donne d'abord la ville de Paris, puis Cormeilles-en-Parisis…
-      const pertinence = ([, nom, departement, , , domaine]: Ligne): number => {
-        const n = normaliser(nom);
-        if (n === requete) return 0;
-        if (n.startsWith(requete)) return 1;
-        const mots = n.split(/[\s'’\-()]+/);
-        if (mots.includes(requete)) return 2;
-        if (mots.some((mot) => mot.startsWith(requete))) return 3;
-        if (n.includes(requete)) return 4;
-        return normaliser(`${departement} ${domaine}`).includes(requete) ? 5 : 99;
-      };
-      const trouvees = lignes
-        .map((ligne) => ({ ligne, rang: pertinence(ligne) }))
-        .filter(({ rang }) => rang < 99)
-        .sort((a, b) => a.rang - b.rang || a.ligne[1].length - b.ligne[1].length)
-        .slice(0, 8)
-        .map(({ ligne }) => ligne);
-      if (trouvees.length === 0) {
+      // Pertinence, territoires et fautes de frappe : lib/recherche.ts (testé)
+      const resultats = rechercher(contenu, champ.value);
+      if (resultats.length === 0) {
         const vide = document.createElement("li");
-        vide.className = "texte-secondaire petit";
-        vide.style.padding = "0.8rem 1rem";
+        vide.className = "texte-secondaire petit recherche__message";
         vide.textContent = "Aucune organisation trouvée. ";
         const demande = document.createElement("a");
         demande.href = bloc.dataset.urlDemande ?? "/methodologie/";
@@ -144,40 +145,69 @@ const avecAide = variante !== "accroche";
         ajouterLigne(vide, "aucun-resultat");
         return;
       }
-      for (const [slug, nom, departement, note, score, , provisoire, type] of trouvees) {
+      if (resultats.every((r) => r.approchant)) {
+        const message = document.createElement("li");
+        message.className = "texte-secondaire petit recherche__message";
+        message.textContent = `Aucun résultat exact pour « ${champ.value.trim()} ». Vouliez-vous dire :`;
+        ajouterLigne(message, "approchants");
+      }
+      for (const resultat of resultats) {
         const element = document.createElement("li");
         const lien = document.createElement("a");
-        lien.href = `/organisation/${slug}/`;
-        const badge = document.createElement("span");
-        badge.className = `badge note-${note}${provisoire ? " badge--provisoire" : ""}`;
-        badge.textContent = note;
-        badge.setAttribute("aria-hidden", "true");
         const texte = document.createElement("span");
-        // Lettres tapées en gras dans le nom (nœuds texte : aucun HTML injecté)
-        const passage = passageTrouve(nom, champ.value);
-        if (passage) {
-          const gras = document.createElement("strong");
-          gras.className = "recherche__surligne";
-          gras.textContent = nom.slice(...passage);
-          texte.append(nom.slice(0, passage[0]), gras, nom.slice(passage[1]));
+        if (resultat.genre === "organisation") {
+          const [slug, nom, departement, note, score, , provisoire, type] = resultat.ligne;
+          lien.href = `/organisation/${slug}/`;
+          texte.append(
+            ...nomSurligne(nom, champ.value),
+            `${departement ? ` · ${departement}` : ""} — ${score}/100 (note ${note}${provisoire ? " provisoire" : ""})`,
+          );
+          lien.append(badgeNote(note, Boolean(provisoire)), texte, etiquetteType(type));
         } else {
-          texte.append(nom);
+          // Territoire : page du département ou de la région, note du score moyen
+          const [url, nom, niveau, code, nombre, moyenne, note] = resultat.ligne;
+          lien.href = url;
+          texte.append(
+            ...nomSurligne(nom, champ.value),
+            `${niveau === "departement" ? ` (${code})` : ""} — ${pluriel(nombre, "organisation", "organisations")}, moyenne ${moyenne}/100`,
+          );
+          lien.append(badgeNote(note), texte, etiquetteType(niveau, niveau === "departement" ? "Tout le département" : "Toute la région"));
+          lien.classList.add("recherche__territoire");
         }
-        texte.append(`${departement ? ` · ${departement}` : ""} — ${score}/100 (note ${note}${provisoire ? " provisoire" : ""})`);
-        // Type avec sa direction artistique (pictogramme, couleur, libellé)
-        const etiquette = document.createElement("span");
-        etiquette.className = `type-organisation type--${type} recherche__type`;
-        etiquette.innerHTML = svgType(type, 2);
-        etiquette.append(typeOrganisation(type).libelle);
-        lien.append(badge, texte, etiquette);
         element.append(lien);
-        ajouterLigne(element, slug);
+        ajouterLigne(element, `${resultat.genre}:${resultat.ligne[0]}`);
       }
     });
+
+    // Clavier : ↓ depuis le champ va au premier résultat, ↑ ↓ parcourent la liste (↑ sur le
+    // premier revient au champ), Échap revient au champ ; Entrée ouvre le lien sélectionné.
+    const liens = () => [...liste.querySelectorAll<HTMLAnchorElement>("a")];
     champ.addEventListener("keydown", (evenement) => {
       if (evenement.key === "Escape") {
         champ.value = "";
         vider();
+      } else if (evenement.key === "ArrowDown" && liens().length > 0) {
+        evenement.preventDefault();
+        liens()[0].focus();
+      }
+    });
+    liste.addEventListener("keydown", (evenement) => {
+      const tous = liens();
+      const position = tous.indexOf(document.activeElement as HTMLAnchorElement);
+      if (position === -1) return;
+      if (evenement.key === "ArrowDown") {
+        evenement.preventDefault();
+        tous[Math.min(position + 1, tous.length - 1)].focus();
+      } else if (evenement.key === "ArrowUp") {
+        evenement.preventDefault();
+        if (position === 0) champ.focus();
+        else tous[position - 1].focus();
+      } else if (evenement.key === "Home" || evenement.key === "End") {
+        evenement.preventDefault();
+        tous[evenement.key === "Home" ? 0 : tous.length - 1].focus();
+      } else if (evenement.key === "Escape") {
+        evenement.preventDefault();
+        champ.focus();
       }
     });
     // Entrée ou « Rechercher » : classements filtrés, seulement à partir de 2 caractères
