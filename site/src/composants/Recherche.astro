@@ -80,13 +80,36 @@ const avecAide = variante !== "accroche";
     // Numéro de la dernière saisie : une recherche terminée après une saisie plus récente
     // (ex. champ vidé pendant le chargement de l'index) est ignorée.
     let derniere = 0;
+    // Résultats déjà affichés : seuls les nouveaux apparaissent avec une animation (en
+    // cascade), pour que la liste ne clignote pas à chaque lettre tapée.
+    let affiches = new Set<string>();
+    let rangNouveau = 0;
+    const animer = (element: HTMLLIElement) => {
+      element.classList.add("recherche__resultat--nouveau");
+      element.style.setProperty("--rang", String(rangNouveau++));
+    };
+    const vider = () => {
+      liste.replaceChildren();
+      affiches = new Set();
+    };
     champ.addEventListener("input", async () => {
       const numero = ++derniere;
       const requete = normaliser(champ.value.trim());
-      liste.replaceChildren();
-      if (requete.length < 2) return;
+      if (requete.length < 2) {
+        vider();
+        return;
+      }
       const lignes = await charger();
       if (numero !== derniere) return;
+      const precedents = affiches;
+      affiches = new Set();
+      rangNouveau = 0;
+      liste.replaceChildren();
+      const ajouterLigne = (element: HTMLLIElement, cle: string) => {
+        affiches.add(cle);
+        if (!precedents.has(cle)) animer(element);
+        liste.append(element);
+      };
       // Pertinence : nom exact, nom qui commence par la saisie, mot entier du nom, début d'un
       // mot, simple présence dans le nom, puis dans le département ou le domaine.
       // « paris » donne d'abord la ville de Paris, puis Cormeilles-en-Parisis…
@@ -117,7 +140,7 @@ const avecAide = variante !== "accroche";
         demande.setAttribute("aria-haspopup", "dialog");
         demande.textContent = "Faire analyser un site";
         vide.append(demande);
-        liste.append(vide);
+        ajouterLigne(vide, "aucun-resultat");
         return;
       }
       for (const [slug, nom, departement, note, score, , provisoire, type] of trouvees) {
@@ -137,13 +160,13 @@ const avecAide = variante !== "accroche";
         etiquette.append(typeOrganisation(type).libelle);
         lien.append(badge, texte, etiquette);
         element.append(lien);
-        liste.append(element);
+        ajouterLigne(element, slug);
       }
     });
     champ.addEventListener("keydown", (evenement) => {
       if (evenement.key === "Escape") {
         champ.value = "";
-        liste.replaceChildren();
+        vider();
       }
     });
     // Entrée ou « Rechercher » : classements filtrés, seulement à partir de 2 caractères
