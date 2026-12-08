@@ -375,6 +375,7 @@ class RapportIA(BaseModel):
 | `/organisation/[slug]` | Page détaillée (générée au build) |
 | `/departement/[code]`, `/region/[nom]` | Pages des territoires (générées au build pour chaque territoire analysé) : chiffres, comparaison nationale, carte zoomée, organisations par ordre alphabétique (jamais un classement) |
 | `/comparer` | Comparateur de deux organisations, catégorie par catégorie (`?a=<slug>&b=<slug>`, index léger `/comparer.json` chargé à la demande) ; synthèse factuelle, jamais de palmarès |
+| `/ca-bouge` | Dernières progressions de note (90 jours, par mois) et flux RSS `/ca-bouge/flux.xml` ; uniquement les hausses confirmées, jamais de liste des baisses |
 | `/methodologie` | Contenu de `docs/methodologie.md` + version |
 | `/alternatives` | Alternatives françaises et européennes par catégorie |
 | `/a-propos` | Qui, pourquoi, open source, limites, indépendance vis-à-vis de l'État |

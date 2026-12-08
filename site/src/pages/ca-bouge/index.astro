@@ -1,0 +1,98 @@
+---
+// « Ça bouge » : les dernières progressions de note (uniquement les hausses), regroupées par
+// mois, avec un flux RSS pour les veilleurs et les journalistes.
+import BadgeNote from "../../composants/BadgeNote.astro";
+import EtiquetteType from "../../composants/EtiquetteType.astro";
+import Base from "../../mises-en-page/Base.astro";
+import { PERIODE_JOURS, progressionsDepuis } from "../../lib/ca-bouge";
+import { meta } from "../../lib/donnees";
+import { date, nombre } from "../../lib/format";
+import type { Progression } from "../../lib/progressions";
+
+const infos = meta();
+const progressions = progressionsDepuis(PERIODE_JOURS);
+const organisations = new Set(progressions.map((p) => p.slug)).size;
+const versA = new Set(progressions.filter((p) => p.apres.note === "A").map((p) => p.slug)).size;
+const mois = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
+const groupes = new Map<string, Progression[]>();
+for (const progression of progressions) {
+  const cle = mois.format(new Date(progression.date));
+  groupes.set(cle, [...(groupes.get(cle) ?? []), progression]);
+}
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+---
+<Base
+  titre="Ça bouge : les dernières progressions"
+  description="Les organisations publiques qui ont amélioré leur note de souveraineté numérique ces derniers mois, avec un flux RSS."
+>
+  <div class="conteneur ca-bouge">
+    <header class="entete-page">
+      <span class="surtitre">Observatoire</span>
+      <h1>Ça bouge</h1>
+      <p class="chapeau">
+        Les organisations qui ont gagné au moins une note ces {PERIODE_JOURS} derniers jours : un
+        hébergeur européen, une messagerie qui change, un traceur retiré… Bravo à elles.
+      </p>
+      <p class="texte-secondaire petit">
+        Jusqu'à la campagne du {date(infos.date_campagne)} ·
+        <a href="/ca-bouge/flux.xml">S'abonner au flux RSS</a>
+      </p>
+    </header>
+
+    {
+      progressions.length > 0 ? (
+        <>
+          <ul class="chiffres-dossier">
+            <li>
+              <strong>{nombre(organisations)}</strong>
+              <span>{organisations > 1 ? "organisations ont gagné au moins une note" : "organisation a gagné au moins une note"}</span>
+            </li>
+            <li>
+              <strong>{nombre(versA)}</strong>
+              <span>{versA > 1 ? "sont passées à la note A" : "est passée à la note A"}</span>
+            </li>
+          </ul>
+          {[...groupes].map(([libelle, liste]) => (
+            <section class="section ca-bouge__mois" aria-labelledby={`mois-${liste[0].date.slice(0, 7)}`}>
+              <h2 id={`mois-${liste[0].date.slice(0, 7)}`}>{majuscule(libelle)}</h2>
+              <ul class="ca-bouge__liste">
+                {liste.map((p) => (
+                  <li class="carte">
+                    <span class="ca-bouge__notes" aria-hidden="true">
+                      <BadgeNote note={p.avant.note} />
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+                      <BadgeNote note={p.apres.note} />
+                    </span>
+                    <span class="ca-bouge__texte">
+                      <a href={`/organisation/${p.slug}/`}>{p.nom}</a>
+                      <span class="visuellement-cache"> passe de la note {p.avant.note} à la note {p.apres.note}</span>
+                      <span class="texte-secondaire petit">
+                        <EtiquetteType type={p.type} />{p.departement && ` · ${p.departement}`} · {date(p.date)}
+                      </span>
+                    </span>
+                    <span class="ca-bouge__gain">
+                      {p.avant.score} → {p.apres.score}/100
+                      <span class="texte-secondaire petit">(+{p.apres.score - p.avant.score})</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      ) : (
+        <p class="carte">
+          Aucune progression de note ces {PERIODE_JOURS} derniers jours. Revenez après la prochaine
+          campagne, ou <a href="/ca-bouge/flux.xml">abonnez-vous au flux RSS</a>.
+        </p>
+      )
+    }
+
+    <p class="texte-secondaire petit">
+      Chaque analyse est recalculée avec la <a href="/methodologie/">méthodologie</a> et les
+      référentiels actuels : une progression traduit donc un vrai changement chez l'organisation.
+      Seules les notes confirmées sont prises en compte (pas les notes provisoires), et une
+      progression retombée depuis n'est plus affichée.
+    </p>
+  </div>
+</Base>

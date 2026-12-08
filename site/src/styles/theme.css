@@ -3964,3 +3964,49 @@ select:focus {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------------------------------------------------------------- Ça bouge */
+
+.ca-bouge__liste {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.ca-bouge__liste li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+}
+.ca-bouge__notes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--texte-secondaire);
+}
+.ca-bouge__texte {
+  display: grid;
+  gap: 0.15rem;
+}
+.ca-bouge__texte > a {
+  font-weight: 700;
+}
+.ca-bouge__gain {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 36rem) {
+  .ca-bouge__liste li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ca-bouge__gain {
+    grid-column: 2;
+  }
+}
+.ca-bouge__mois.section {
+  padding-block: 1.2rem;
+}

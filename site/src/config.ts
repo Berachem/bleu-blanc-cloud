@@ -86,7 +86,7 @@ export const MENTIONS_LEGALES = {
 // Carte et Classements sont fusionnées dans Explorer ; Comprendre réunit les dossiers et le
 // simulateur ; la méthodologie (adresse citée par le robot d'analyse) est rattachée à À propos.
 export const NAVIGATION = [
-  { href: "/explorer/", libelle: "Explorer", actif: ["/explorer/", "/organisation/", "/comparer/", "/departement/", "/region/"] },
+  { href: "/explorer/", libelle: "Explorer", actif: ["/explorer/", "/organisation/", "/comparer/", "/ca-bouge/", "/departement/", "/region/"] },
   { href: "/alternatives/", libelle: "Alternatives", actif: ["/alternatives/"] },
   { href: "/dossiers/", libelle: "Comprendre", actif: ["/dossiers/", "/simulateur/"] },
   { href: "/a-propos/", libelle: "À propos", actif: ["/a-propos/", "/methodologie/", "/mcp/", "/badge/", "/soutenir/"] },
