@@ -53,6 +53,7 @@ const avecAide = variante !== "accroche";
 
 <script>
   import { svgType, typeOrganisation } from "../lib/types-organisation";
+  import { passageTrouve } from "../lib/surlignage";
   type Ligne = [
     slug: string,
     nom: string,
@@ -152,7 +153,17 @@ const avecAide = variante !== "accroche";
         badge.textContent = note;
         badge.setAttribute("aria-hidden", "true");
         const texte = document.createElement("span");
-        texte.textContent = `${nom}${departement ? ` · ${departement}` : ""} — ${score}/100 (note ${note}${provisoire ? " provisoire" : ""})`;
+        // Lettres tapées en gras dans le nom (nœuds texte : aucun HTML injecté)
+        const passage = passageTrouve(nom, champ.value);
+        if (passage) {
+          const gras = document.createElement("strong");
+          gras.className = "recherche__surligne";
+          gras.textContent = nom.slice(...passage);
+          texte.append(nom.slice(0, passage[0]), gras, nom.slice(passage[1]));
+        } else {
+          texte.append(nom);
+        }
+        texte.append(`${departement ? ` · ${departement}` : ""} — ${score}/100 (note ${note}${provisoire ? " provisoire" : ""})`);
         // Type avec sa direction artistique (pictogramme, couleur, libellé)
         const etiquette = document.createElement("span");
         etiquette.className = `type-organisation type--${type} recherche__type`;

@@ -2228,6 +2228,11 @@ select:focus {
 .recherche__resultats li + li {
   border-top: 1px solid var(--bordure);
 }
+/* Lettres tapées en gras dans les noms trouvés */
+.recherche__surligne {
+  font-weight: 700;
+  color: var(--lien);
+}
 /* Apparition : le panneau s'ouvre en fondu (à chaque passage de vide à rempli), puis les
    nouveaux résultats arrivent en cascade. Les résultats déjà affichés ne bougent pas. */
 .recherche__resultats:not(:empty) {
