@@ -12,6 +12,7 @@ const PAGES_FIXES: { chemin: string; campagne?: boolean }[] = [
   { chemin: "/explorer/", campagne: true },
   { chemin: "/comparer/" },
   { chemin: "/ca-bouge/", campagne: true },
+  { chemin: "/chiffres/", campagne: true },
   { chemin: "/simulateur/", campagne: true },
   { chemin: "/dossiers/" },
   { chemin: "/dossiers/souverainete-securite/", campagne: true },

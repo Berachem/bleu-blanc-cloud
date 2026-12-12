@@ -4010,3 +4010,120 @@ select:focus {
 .ca-bouge__mois.section {
   padding-block: 1.2rem;
 }
+
+/* ---------------------------------------------------------------- Chiffres clés */
+
+.chiffres-cles__sommaire ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.chiffres-cles__section.section {
+  padding-block: clamp(1.8rem, 1.2rem + 2vw, 3rem);
+}
+.chiffres-cles__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.stat-citable {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+}
+.stat-citable__valeur {
+  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.7rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lien);
+}
+.stat-citable--alerte .stat-citable__valeur {
+  color: var(--accent-rouge);
+}
+.stat-citable__libelle {
+  font-weight: 700;
+  color: var(--texte-secondaire);
+}
+.stat-citable__phrase {
+  margin: 0.3rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--bordure);
+  font-size: 0.92rem;
+  color: var(--texte-secondaire);
+}
+.bouton-copier {
+  display: none;
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lien);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.js .bouton-copier {
+  display: inline-flex;
+}
+.bouton-copier:hover,
+.bouton-copier:focus-visible {
+  background: var(--surface-2);
+}
+.frequences {
+  margin-top: 1.4rem;
+}
+.frequences ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.frequences li {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+}
+.frequences__piste {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.frequences__barre {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.frequences__valeur {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.frequences__positif {
+  font-size: 0.85rem;
+  color: var(--note-a);
+  font-weight: 700;
+}
+@media (max-width: 36rem) {
+  .frequences li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .frequences__piste {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
