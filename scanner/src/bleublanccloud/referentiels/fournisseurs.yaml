@@ -880,6 +880,11 @@
     - 2202   # ASN enregistré par Renater
     - 2259   # ASN enregistré par Renater
     - 2199   # FR-DOM-MARTINIQUE, réseau de la Martinique opéré par Renater
+    - 1303   # ASN enregistré par Renater (lot 4, à vérifier)
+    - 1715   # ASN enregistré par Renater (lot 4, à vérifier)
+    - 1724   # ASN enregistré par Renater (lot 4, à vérifier)
+    - 1935   # ASN enregistré par Renater (lot 4, à vérifier)
+    - 1945   # ASN enregistré par Renater (lot 4, à vérifier)
   categories: [hebergement, messagerie, dns]
   sources:
     - "https://fr.wikipedia.org/wiki/RENATER"
@@ -891,11 +896,16 @@
     - "https://ipinfo.io/AS2202"
     - "https://db-ip.com/as2259-renater"
     - "https://db-ip.com/as2199-renater"
+    - "https://stat.ripe.net/AS1303"
+    - "https://stat.ripe.net/AS1715"
+    - "https://stat.ripe.net/AS1724"
+    - "https://stat.ripe.net/AS1935"
+    - "https://stat.ripe.net/AS1945"
   remarque: "Groupement d'intérêt public depuis 1993 : réseau national des établissements d'enseignement supérieur et de recherche (ADR-0006)."
   a_verifier: true
 
 - id: auto-hebergement-public
-  nom: Auto-hébergement public (collectivité ou groupement public)
+  nom: Auto-hébergement public (collectivité, établissement ou groupement public)
   pays_siege: FR
   soumis_cloud_act: false
   # ASN confirmés d'organismes publics français
@@ -903,6 +913,10 @@
     - 48799   # Ville et Eurométropole de Strasbourg
     - 49566   # Ville de Paris
     - 47608   # GIP Gigalis (Pays de la Loire)
+    - 208458  # Région Nouvelle-Aquitaine (nom d'AS « NOUVELLE AQUITAINE »)
+    - 198875  # Assistance Publique - Hôpitaux de Paris (AP-HP)
+    - 201659  # Assistance Publique - Hôpitaux de Marseille (« Centre Hospitalier Regional de Marseille »)
+    - 205461  # France Travail (établissement public administratif)
   # Règle générique : nom d'AS d'un organisme public (texte comparé sans accents,
   # en minuscules) ; appliquée seulement si le pays connu de l'IP est la France.
   motifs_nom_as:
@@ -923,6 +937,10 @@
     - "https://bgpview.io/asn/48799"
     - "https://bgpview.io/asn/49566"
     - "https://bgp.tools/as/47608"
+    - "https://stat.ripe.net/AS208458"
+    - "https://stat.ripe.net/AS198875"
+    - "https://stat.ripe.net/AS201659"
+    - "https://stat.ripe.net/AS205461"
     - "https://gigalis.org/actualites/gigalis-devient-un-groupement-d-interet-public-gip-une-nouvelle-ere-pour-la-transformation-numerique-en-pays-de-la-loire/"
   remarque: "Infrastructure exploitée par l'organisme public lui-même (ou un groupement public) : niveau A. La règle générique sur le nom d'AS est une présomption signalée comme telle dans la preuve."
   a_verifier: true
@@ -2117,10 +2135,11 @@
   maison_mere: Eurofiber
   pays_maison_mere: NL
   soumis_cloud_act: false
-  asn: [35625]
-  categories: [hebergement]
+  asn: [35625, 198682]
+  categories: [hebergement, messagerie, dns]
   sources:
     - "https://www.peeringdb.com/asn/35625"
+    - "https://stat.ripe.net/AS198682"
     - "https://www.eurofiber.com/press/eurofiber-acquires-eurafibre-ate-and-eura-dc-in-france/"
     - "https://www.lejournaldesentreprises.com/entreprise/eurofiber-france"
   remarque: "Filiale française (Issy-les-Moulineaux) du groupe néerlandais Eurofiber, détenu par le fonds Antin Infrastructure Partners."
@@ -2419,7 +2438,7 @@
 # --------------------------------------------------------------------------- #
 # Lot 3 (décembre 2026) : fournisseurs non référencés relevés par
 # « bbcloud referentiels inconnus » après l'ajout des SDIS. Tous « a_verifier ».
-# Non ajouté faute de source sur la maison mère : nLighten France (AS31221).
+# nLighten France (AS31221) : ajouté au lot 4, maison mère sourcée.
 # --------------------------------------------------------------------------- #
 
 - id: cloudns
@@ -2565,10 +2584,11 @@
   nom: Heliaq
   pays_siege: FR
   soumis_cloud_act: false
-  asn: [56403]
-  categories: [dns]
+  asn: [56403, 201939]
+  categories: [dns, messagerie]
   sources:
     - "https://stat.ripe.net/AS56403"
+    - "https://stat.ripe.net/AS201939"
   remarque: "ASN enregistré par Heliaq SAS (société française) ; à compléter par une page de l'entreprise."
   a_verifier: true
 
@@ -2647,4 +2667,230 @@
   sources:
     - "https://stat.ripe.net/AS202757"
   remarque: "ASN enregistré par PLT Connectic SARL (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+# --------------------------------------------------------------------------- #
+# Lot 4 (décembre 2026) : fournisseurs non référencés relevés par
+# « bbcloud referentiels inconnus » après l'ajout des sites de l'État.
+# Tous « a_verifier ».
+# --------------------------------------------------------------------------- #
+
+- id: dinum-rie
+  nom: Réseau interministériel de l'État (DINUM)
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [60855]
+  categories: [hebergement, messagerie, dns]
+  sources:
+    - "https://stat.ripe.net/AS60855"
+    - "https://www.peeringdb.com/net/21964"
+    - "https://ipinfo.io/AS60855"
+  remarque: "AS « DISIC-RIE-AS » de la Direction interministérielle du numérique (services du Premier ministre) : infrastructure de l'État lui-même."
+  a_verifier: true
+
+- id: nlighten
+  nom: nLighten France (ex-Euclyde)
+  pays_siege: FR
+  maison_mere: nLighten (fonds ISQ Global Infrastructure Fund III d'I Squared Capital)
+  pays_maison_mere: US
+  soumis_cloud_act: true
+  asn: [31221]
+  categories: [hebergement]
+  sources:
+    - "https://www.businesswire.com/news/home/20230207006198/en/I-Squared-Capital-establishes-nLighten-a-European-edge-datacenter-platform"
+    - "https://en.wikipedia.org/wiki/I_Squared_Capital"
+    - "https://www.datacenterdynamics.com/en/news/i-squared-capital-launches-german-edge-data-center-firm-nlighten/"
+  remarque: "Datacenters français d'Euclyde, rachetés en 2023 par nLighten, plateforme européenne créée et détenue par I Squared Capital (gestionnaire d'infrastructures, siège à Miami). Même traitement que Colt (détention américaine) : à confirmer par l'auteur."
+  a_verifier: true
+
+- id: cegedim-cloud
+  nom: cegedim.cloud
+  pays_siege: FR
+  maison_mere: Cegedim SA
+  pays_maison_mere: FR
+  soumis_cloud_act: false
+  propose_offre_secnumcloud: true
+  asn: [12601]
+  motifs_domaines: ["cegedim.cloud"]
+  categories: [hebergement]
+  sources:
+    - "https://cegedim.cloud/en/about-us/"
+    - "https://cegedim.cloud/en/news/cegedim-cloud-awarded-secnumcloud-3-2-qualification/"
+    - "https://www.cegedim.fr/Communique/CegedimCloud_Cybersecurite_03062025_FR.pdf"
+  remarque: "Filiale du groupe Cegedim (coté à Paris), hébergeur de données de santé (HDS) ; offre CegNumCloud qualifiée SecNumCloud 3.2 en décembre 2024."
+  a_verifier: true
+
+- id: equinix
+  nom: Equinix
+  pays_siege: US
+  soumis_cloud_act: true
+  asn: [15830]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.peeringdb.com/asn/15830"
+    - "https://www.datacenterknowledge.com/archives/2016/01/15/equinix-closes-blockbuster-3-8b-telecitygroup-acquisition"
+    - "https://en.wikipedia.org/wiki/TelecityGroup"
+  remarque: "AS15830 : réseau de l'ex-TelecityGroup, racheté en 2016 par Equinix, Inc. (Redwood City, Californie)."
+  a_verifier: true
+
+- id: retarus
+  nom: Retarus
+  pays_siege: DE
+  soumis_cloud_act: false
+  asn: [48328]
+  motifs_domaines: ["retarus.net", "retarus.com"]
+  categories: [messagerie]
+  sources:
+    - "https://en.wikipedia.org/wiki/Retarus"
+    - "https://www.retarus.com/company/"
+  remarque: "Société munichoise de messagerie sécurisée (filtrage des e-mails), détenue par ses fondateurs depuis 1992."
+  a_verifier: true
+
+- id: oci-cloud
+  nom: OCI Cloud
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [61136]
+  categories: [hebergement, messagerie]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/iliane/"
+    - "https://www.oci.fr/certification-hds-du-groupe-oci-1/"
+    - "https://ipinfo.io/AS61136"
+  remarque: "Hébergeur strasbourgeois du groupe OCI (RCS Strasbourg), sans lien avec Oracle Cloud Infrastructure."
+  a_verifier: true
+
+- id: 365-it
+  nom: 365 IT
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [64482]
+  categories: [messagerie]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/365-it/"
+    - "https://stat.ripe.net/AS64482"
+  remarque: "Société française (Famars, Nord) ; activité et actionnariat à compléter."
+  a_verifier: true
+
+- id: cyllene
+  nom: Groupe Cyllene
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [12826]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.groupe-cyllene.com/en/cloud/"
+    - "https://www.lemondeinformatique.fr/actualites/lire-cyllene-acquiert-asema-et-son-offre-de-stockage-cloud-76413.html"
+    - "https://stat.ripe.net/AS12826"
+  remarque: "Infogéreur et hébergeur de Nanterre, datacenters en France ; actionnariat à vérifier."
+  a_verifier: true
+
+- id: agarik
+  nom: Agarik
+  pays_siege: FR
+  maison_mere: Bull (groupe Atos jusqu'en 2026)
+  pays_maison_mere: FR
+  soumis_cloud_act: false
+  asn: [16128]
+  categories: [hebergement, dns]
+  sources:
+    - "https://pitchbook.com/profiles/company/151963-57"
+    - "https://www.pappers.fr/entreprise/433082476"
+    - "https://stat.ripe.net/AS16128"
+  remarque: "Hébergeur français, filiale de Bull depuis 2006 ; rattachement actuel (Atos ou Bull, cédé à l'État en 2026) à confirmer, français dans les deux cas."
+  a_verifier: true
+
+- id: trust-info
+  nom: Trust Info
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [196658]
+  categories: [dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/trustinfo/"
+    - "https://ipinfo.io/AS196658"
+  remarque: "Opérateur et prestataire informatique d'Illzach (Haut-Rhin)."
+  a_verifier: true
+
+- id: alsatis
+  nom: Alsatis
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [197492]
+  categories: [dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/alsatis-services/"
+    - "https://www.lejournaldesentreprises.com/entreprise/alsatis"
+  remarque: "Opérateur télécom toulousain ; levée de fonds auprès d'Ardian (France)."
+  a_verifier: true
+
+- id: easter-eggs
+  nom: Easter-eggs
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [199571]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.pappers.fr/entreprise/easter-eggs-414542324"
+    - "https://numeum.fr/en/node/10000"
+  remarque: "SARL parisienne spécialiste du logiciel libre depuis 1997 (hébergement et infogérance)."
+  a_verifier: true
+
+- id: neo-center-est
+  nom: Neo Center Est (Data-Sup)
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [202236]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.ripe.net/membership/indices/data/fr.neocenter-est.html"
+    - "https://www.datacentermap.com/france/metz/neo-center-est-metz/"
+  remarque: "Datacenters lorrains (Metz, Nancy), regroupés sous la marque Data-Sup en 2025 ; actionnariat à vérifier."
+  a_verifier: true
+
+- id: neyrial
+  nom: Neyrial
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [203352]
+  categories: [hebergement, dns]
+  sources:
+    - "https://ripe.net/membership/indices/data/fr.neyrial.html"
+    - "https://www.peeringdb.com/net/28368"
+  remarque: "Neyrial Centre France SAS (Clermont-Ferrand) : « AS » désigne ici le système autonome, pas une société norvégienne."
+  a_verifier: true
+
+- id: va-telecom
+  nom: VA Telecom
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [203797, 59877]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/vatelecom/"
+    - "https://www.peeringdb.com/net/35732"
+  remarque: "Opérateur de Saint-Herblain (Loire-Atlantique)."
+  a_verifier: true
+
+- id: kyxar
+  nom: Kyxar
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [206874]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/kyxar/"
+    - "https://www.peeringdb.com/net/40502"
+  remarque: "SARL de Romans-sur-Isère (Drôme), hébergeur et fournisseur d'accès."
+  a_verifier: true
+
+- id: psiade
+  nom: PSIADE
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [207988]
+  categories: [hebergement, dns]
+  sources:
+    - "https://ripe.net/membership/member-support/list-of-members/fr/psiade"
+    - "https://www.pappers.fr/entreprise/484404868"
+  remarque: "Prestataire informatique de Villeneuve-Tolosane (Haute-Garonne)."
   a_verifier: true
