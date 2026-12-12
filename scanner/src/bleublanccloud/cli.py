@@ -343,7 +343,13 @@ def cibles_sdis(
     """Services d'incendie et de secours (SDIS), d'après l'Annuaire de l'administration
     (ADR-0007). Par défaut, affiche un aperçu sans rien enregistrer ; « --enregistrer » est le
     point de contrôle."""
-    from bleublanccloud.cibles.sdis import PIVOT_SDIS, construire_sdis, telecharger_sdis
+    from bleublanccloud.cibles.sdis import (
+        PIVOT_SDIS,
+        SOURCE_COMPLEMENT,
+        charger_complements,
+        construire_sdis,
+        telecharger_sdis,
+    )
 
     parametres = obtenir_parametres()
 
@@ -364,13 +370,27 @@ def cibles_sdis(
             "de type (champ pivot) dans la documentation de l'API.[/]"
         )
         raise typer.Exit(code=1)
-    organisations, ecartes = construire_sdis(services)
+    complements = charger_complements()
+    organisations, ecartes = construire_sdis(services, complements)
     tableau = Table(title=f"{len(organisations)} SDIS ({len(services)} service(s) dans l'annuaire)")
     for colonne in ("Dép.", "Nom", "Site"):
         tableau.add_column(colonne)
     for organisation in organisations:
-        tableau.add_row(organisation.departement or "?", organisation.nom, organisation.site_web)
+        site = organisation.site_web or "—"
+        if organisation.source == SOURCE_COMPLEMENT:
+            site += " (complément sourcé)"
+        tableau.add_row(organisation.departement or "?", organisation.nom, site)
     console.print(tableau)
+    a_verifier = [
+        o.departement
+        for o in organisations
+        if o.source == SOURCE_COMPLEMENT and complements[o.departement or ""].a_verifier
+    ]
+    if a_verifier:
+        console.print(
+            f"[yellow]Compléments encore marqués « a_verifier » (sdis_complements.yaml) : "
+            f"{', '.join(d or '?' for d in a_verifier)}.[/]"
+        )
     for ecarte in ecartes:
         console.print(f"[yellow]Écarté : {ecarte}[/]")
     if not enregistrer:

@@ -1,0 +1,24 @@
+# Compléments à l'Annuaire de l'administration pour les SDIS (ADR-0007) : site web officiel
+# d'un SDIS que l'annuaire ne donne pas (aucun site, ou seulement un lien de redirection).
+# Utilisés UNIQUEMENT si l'annuaire n'a pas de site valable pour le département ; dès qu'il
+# en publie un, c'est celui de l'annuaire qui est retenu.
+#
+# Chaque entrée a au moins une source ; tant que l'auteur ne l'a pas vérifiée (site ouvert et
+# mentions légales lues), « a_verifier: true ». Ne jamais ajouter un site deviné.
+#
+# Sans source fiable à ce jour : Cantal (15), Côte-d'Or (21), Territoire de Belfort (90),
+# Guyane (973).
+
+- departement: "06"
+  site_web: "https://www.sdis06.fr/"
+  sources:
+    - "https://www.sdis06.fr/"
+  remarque: "Annuaire : lien de redirection (campagne de recrutement) au lieu du site ; domaine cité dans des avis de marchés publics du SDIS (BOAMP)."
+  a_verifier: true
+
+- departement: "51"
+  site_web: "https://www.sdis51.fr/"
+  sources:
+    - "https://epernay.fr/print/pdf/node/40593"
+  remarque: "Annuaire : aucun site ; site cité comme lien utile dans un communiqué relayé par la ville d'Épernay."
+  a_verifier: true
