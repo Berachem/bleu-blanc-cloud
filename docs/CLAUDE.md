@@ -390,7 +390,7 @@ class RapportIA(BaseModel):
 
 ### Navigation et direction artistique des types
 - Menu à 4 entrées : **Explorer** (`/explorer`, fiches) · **Alternatives** · **Comprendre** (`/dossiers`, avec le simulateur mis en avant) · **À propos** (avec liens vers `/methodologie`, `/retrait`, `/badge`, `/mcp`). `/methodologie` garde son adresse (citée par le User-Agent).
-- Chaque type d'organisation a un pictogramme maison et une couleur (`site/src/lib/types-organisation.ts`, variables `--type-*` dans `theme.css`) : villes (colonnes, vert), départements (carte, ardoise), régions (hexagone, bleu canard), hôpitaux (bâtiment à croix, rose framboise, jamais de croix rouge), universités (toque, violet). « Services publics » : bleu de la marque, sans icône. Ces couleurs n'empiètent jamais sur celles des notes, et sont toujours accompagnées de l'icône et du libellé. Partout où un type apparaît : composant `EtiquetteType`.
+- Chaque type d'organisation a un pictogramme maison et une couleur (`site/src/lib/types-organisation.ts`, variables `--type-*` dans `theme.css`) : villes (colonnes, vert), départements (carte, ardoise), régions (hexagone, bleu canard), hôpitaux (bâtiment à croix, rose framboise, jamais de croix rouge), universités (toque, violet), pompiers des SDIS (casque, brun cuivré, jamais de rouge). « Services publics » : bleu de la marque, sans icône. Ces couleurs n'empiètent jamais sur celles des notes, et sont toujours accompagnées de l'icône et du libellé. Partout où un type apparaît : composant `EtiquetteType`.
 - Accueil : titre animé « Nos services publics → hôpitaux → villes → universités → régions dépendent-ils/elles… » (phrase fixe pour les lecteurs d'écran, animation coupée avec `prefers-reduced-motion`), cercle d'étoiles sur le côté.
 
 ### Page organisation
@@ -468,6 +468,7 @@ bbcloud referentiels maj                          # plages IP, base ASN, liste S
 bbcloud cibles importer --population-min 10000    # communes, départements, régions
 bbcloud cibles universites [--enregistrer]        # universités publiques (aperçu, puis ajout à la base ; ADR-0006)
 bbcloud cibles hopitaux [--enregistrer]           # CHU, CHR et supports de GHT (liste sourcée hopitaux.yaml ; ADR-0006)
+bbcloud cibles sdis [--enregistrer]               # services d'incendie et de secours (Annuaire de l'administration ; ADR-0007)
 bbcloud scanner berachem.dev                      # scan unitaire, affichage rich
 bbcloud scanner berachem.dev --json               # sortie JSON
 bbcloud campagne lancer [--limite N] [--type hopital] [--dry-run]

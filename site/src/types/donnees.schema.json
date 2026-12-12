@@ -270,6 +270,7 @@
             "region",
             "universite",
             "hopital",
+            "sdis",
             "autre",
             "sur_demande"
           ],
@@ -646,6 +647,7 @@
             "region",
             "universite",
             "hopital",
+            "sdis",
             "autre",
             "sur_demande"
           ],
