@@ -872,13 +872,25 @@
   nom: RENATER (réseau national de l'enseignement et de la recherche)
   pays_siege: FR
   soumis_cloud_act: false
-  asn: [2200, 1942]
+  asn:
+    - 2200
+    - 1942
+    - 1307   # ASN enregistré par Renater
+    - 2060   # ASN enregistré par Renater (préfixes FR-RENATER)
+    - 2202   # ASN enregistré par Renater
+    - 2259   # ASN enregistré par Renater
+    - 2199   # FR-DOM-MARTINIQUE, réseau de la Martinique opéré par Renater
   categories: [hebergement, messagerie, dns]
   sources:
     - "https://fr.wikipedia.org/wiki/RENATER"
     - "https://www.peeringdb.com/asn/2200"
     - "https://db-ip.com/as1942-renater"
     - "https://ipinfo.io/AS1942"
+    - "https://ipinfo.io/AS1307"
+    - "https://db-ip.com/as2060-renater"
+    - "https://ipinfo.io/AS2202"
+    - "https://db-ip.com/as2259-renater"
+    - "https://db-ip.com/as2199-renater"
   remarque: "Groupement d'intérêt public depuis 1993 : réseau national des établissements d'enseignement supérieur et de recherche (ADR-0006)."
   a_verifier: true
 
@@ -2265,11 +2277,12 @@
   nom: Afnic (registre du .fr)
   pays_siege: FR
   soumis_cloud_act: false
-  asn: [2484]
+  asn: [2484, 2486]
   categories: [dns]
   sources:
     - "https://www.peeringdb.com/asn/2484"
     - "https://stat.ripe.net/AS2484"
+    - "https://stat.ripe.net/AS2486"
   remarque: "Association française gestionnaire du .fr : DNS anycast (FR-NIC-DNS-ANYCAST)."
   a_verifier: true
 
@@ -2401,4 +2414,237 @@
     - "https://fr.wikipedia.org/wiki/Mistral_AI"
     - "https://mistral.ai/fr/about"
   remarque: "Société parisienne éditrice de Le Chat. Sans motif de domaine : seule la vérification de domaine (constat informatif) y renvoie, aucun effet sur le score."
+  a_verifier: true
+
+# --------------------------------------------------------------------------- #
+# Lot 3 (décembre 2026) : fournisseurs non référencés relevés par
+# « bbcloud referentiels inconnus » après l'ajout des SDIS. Tous « a_verifier ».
+# Non ajouté faute de source sur la maison mère : nLighten France (AS31221).
+# --------------------------------------------------------------------------- #
+
+- id: cloudns
+  nom: ClouDNS (Cloud DNS Ltd)
+  pays_siege: BG
+  soumis_cloud_act: false
+  asn: [203391]
+  categories: [dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/bg/cloud/"
+    - "https://www.cloudns.net/about-us/"
+    - "https://ipinfo.io/AS203391"
+  remarque: "Hébergeur DNS de Sofia (Bulgarie), membre du RIPE NCC sous le nom Cloud DNS Ltd."
+  a_verifier: true
+
+- id: packet-clearing-house
+  nom: Packet Clearing House (WoodyNet)
+  pays_siege: US
+  soumis_cloud_act: true
+  asn: [42]
+  categories: [dns]
+  sources:
+    - "https://www.peeringdb.com/net?asn=42"
+    - "https://ipinfo.io/AS42"
+  remarque: "Organisation américaine (ASN enregistré auprès de l'ARIN par WoodyNet, Inc.) : DNS anycast pour des serveurs racine, des centaines de domaines de premier niveau et des zones secondaires."
+  a_verifier: true
+
+- id: colt
+  nom: Colt Technology Services
+  pays_siege: GB
+  maison_mere: Fidelity Investments
+  pays_maison_mere: US
+  soumis_cloud_act: true
+  asn: [8220]
+  categories: [hebergement, dns]
+  sources:
+    - "https://en.wikipedia.org/wiki/Colt_Technology_Services"
+    - "https://www.colt.net/?p=42652"
+    - "https://ipinfo.io/AS8220"
+  remarque: "Opérateur londonien, détenu par Fidelity Investments (Boston) depuis son retrait de la Bourse de Londres en 2015."
+  a_verifier: true
+
+- id: team-blue
+  nom: team.blue
+  pays_siege: BE
+  soumis_cloud_act: false
+  asn: [48854]
+  categories: [hebergement, messagerie]
+  sources:
+    - "https://hgcapital.com/portfolio/team-blue/"
+    - "https://cppinvestments.com/wp-content/uploads/2024/07/Team.blue-CPP-Investments-Hg-Press-Release-FINAL-10Jul2024-ENGLISH-.pdf"
+    - "https://ipinfo.io/AS48854"
+  remarque: "Groupe d'hébergement de Gand (Belgique) ; ASN de sa filiale danoise team.blue Denmark A/S. Actionnaires : Hg (Londres, premier investisseur), CPP Investments, Sofina et les fondateurs ; aucune maison mère extra-européenne contrôlante identifiée."
+  a_verifier: true
+
+- id: onati
+  nom: ONATi
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [9471]
+  categories: [hebergement, dns]
+  sources:
+    - "https://db-ip.com/as9471-onati"
+    - "https://bgp.he.net/AS9471"
+  remarque: "Opérateur de télécommunications de Papeete (Polynésie française), société par actions simplifiée immatriculée en France."
+  a_verifier: true
+
+- id: canl
+  nom: CAN'L
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [17480]
+  categories: [hebergement]
+  sources:
+    - "https://www.peeringdb.com/asn/17480"
+    - "https://www.ipinfo.io/AS17480"
+  remarque: "Fournisseur d'accès et opérateur de Nouvelle-Calédonie (CAN'L SAS)."
+  a_verifier: true
+
+- id: caplaser
+  nom: CAPLASER
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [204516]
+  categories: [hebergement, dns]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/caplaser/"
+    - "https://ipinfo.io/AS204516"
+  remarque: "Intégrateur et hébergeur de Castres (Tarn) pour les PME, associations et collectivités d'Occitanie."
+  a_verifier: true
+
+- id: alfa-safety
+  nom: Alfa-Safety
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [20529]
+  categories: [hebergement]
+  sources:
+    - "https://www.pappers.fr/entreprise/405100587"
+    - "https://www.nutanix.com/content/dam/nutanix/fr/resources/case-studies/cs-alfa-safety.pdf"
+    - "https://stat.ripe.net/AS20529"
+  remarque: "Hébergeur et infogéreur nantais d'applications web (ALFA.SAFETY, SIREN 405 100 587)."
+  a_verifier: true
+
+- id: sdv-plurimedia
+  nom: SDV Plurimédia (SDV6TM)
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [8839]
+  categories: [dns]
+  sources:
+    - "https://www.ripe.net/membership/indices/data/fr.sdv.html"
+    - "https://stat.ripe.net/AS8839"
+  remarque: "Société strasbourgeoise de services informatiques et d'hébergement (SDV6TM SAS, nom commercial SDV Plurimédia)."
+  a_verifier: true
+
+- id: datacampus
+  nom: Datacampus
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [50446]
+  categories: [hebergement]
+  sources:
+    - "https://www.ripe.net/membership/member-support/list-of-members/fr/datacampus/"
+    - "https://stat.ripe.net/AS50446"
+  remarque: "Hébergeur et centre de données de Niort (Deux-Sèvres)."
+  a_verifier: true
+
+- id: axess-online
+  nom: Axess OnLine
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [50812]
+  categories: [hebergement]
+  sources:
+    - "https://www.ripe.net/membership/indices/data/fr.axess-online.html"
+    - "https://pappers.fr/entreprise/489548065"
+    - "https://stat.ripe.net/AS50812"
+  remarque: "Société de Valence (Drôme), services informatiques et hébergement (SIREN 489 548 065)."
+  a_verifier: true
+
+- id: heliaq
+  nom: Heliaq
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [56403]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS56403"
+  remarque: "ASN enregistré par Heliaq SAS (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: webaxys
+  nom: Webaxys
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [43858]
+  categories: [hebergement]
+  sources:
+    - "https://stat.ripe.net/AS43858"
+  remarque: "ASN enregistré par WEBAXYS SAS (hébergeur français) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: unimedia
+  nom: Unimedia
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [202089]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS202089"
+  remarque: "ASN enregistré par Unimedia Services SAS (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: gplexpert
+  nom: GPLExpert
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [206782]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS206782"
+  remarque: "ASN enregistré par GPLExpert SARL (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: heliantis
+  nom: Heliantis
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [34572]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS34572"
+  remarque: "ASN enregistré par HELIANTIS SAS (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: idline
+  nom: IDLINE
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [34949]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS34949"
+  remarque: "ASN enregistré par IDLINE SAS (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: privianet
+  nom: Privianet
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [49328]
+  categories: [dns]
+  sources:
+    - "https://stat.ripe.net/AS49328"
+  remarque: "ASN enregistré par Privianet SARL (société française) ; à compléter par une page de l'entreprise."
+  a_verifier: true
+
+- id: plt-connectic
+  nom: PLT Connectic
+  pays_siege: FR
+  soumis_cloud_act: false
+  asn: [202757]
+  categories: [hebergement]
+  sources:
+    - "https://stat.ripe.net/AS202757"
+  remarque: "ASN enregistré par PLT Connectic SARL (société française) ; à compléter par une page de l'entreprise."
   a_verifier: true
