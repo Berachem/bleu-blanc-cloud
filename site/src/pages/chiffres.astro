@@ -1,0 +1,333 @@
+---
+// « Chiffres clés » : toutes les statistiques de l'observatoire, recalculées à chaque campagne,
+// chacune avec une phrase prête à citer (réseaux sociaux, presse). Hors du menu principal, liée
+// depuis le pied de page. Totaux uniquement : aucune organisation moins bien notée n'est citée.
+import EtiquetteType from "../composants/EtiquetteType.astro";
+import RepartitionNotes from "../composants/RepartitionNotes.astro";
+import Base from "../mises-en-page/Base.astro";
+import { SITE } from "../config";
+import { calculerChiffres, type FicheChiffres, type Frequence } from "../lib/chiffres";
+import { meta, observatoire, organisation } from "../lib/donnees";
+import { date, nombre } from "../lib/format";
+import { formaterPart } from "../lib/statistiques";
+import { urlDepartement } from "../lib/territoires";
+import { ORDRE_TYPES, typeOrganisation } from "../lib/types-organisation";
+
+const infos = meta();
+const fiches: FicheChiffres[] = observatoire().map((e) => {
+  const o = organisation(e.slug);
+  return {
+    ...e,
+    constats: o.constats,
+    detail: o.score.detail,
+    fournisseurs: o.fournisseurs as FicheChiffres["fournisseurs"],
+    historique: o.historique,
+  };
+});
+const c = calculerChiffres(fiches, ORDRE_TYPES);
+const r = c.resume;
+const SOURCE = `(source : Bleu Blanc Cloud, ${new URL(SITE.url).host})`;
+const habitants = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} millions` : nombre(n);
+
+interface Stat {
+  valeur: string;
+  libelle: string;
+  phrase: string;
+  alerte?: boolean;
+}
+const sections: { id: string; titre: string; intro?: string; stats: Stat[]; listes?: { titre: string; elements: Frequence[]; note?: string }[] }[] = [
+  {
+    id: "ensemble",
+    titre: "Vue d'ensemble",
+    stats: [
+      {
+        valeur: nombre(c.total),
+        libelle: "organisations publiques analysées",
+        phrase: `${nombre(c.total)} organisations publiques françaises (villes, départements, régions, hôpitaux, universités) sont analysées par l'observatoire Bleu Blanc Cloud.`,
+      },
+      {
+        valeur: r.moyenne != null ? `${Math.round(r.moyenne)}/100` : "—",
+        libelle: "score moyen de souveraineté numérique",
+        phrase: `Le score moyen de souveraineté numérique des services publics français est de ${r.moyenne != null ? Math.round(r.moyenne) : "—"}/100 ${SOURCE}.`,
+      },
+      {
+        valeur: formaterPart(r.partA),
+        libelle: "obtiennent la note A",
+        phrase: `${formaterPart(r.partA)} des services publics analysés obtiennent déjà la note A en souveraineté numérique ${SOURCE}.`,
+      },
+      {
+        valeur: formaterPart(r.partDE),
+        libelle: "sont notées D ou E",
+        alerte: true,
+        phrase: `${formaterPart(r.partDE)} des services publics analysés sont notés D ou E en souveraineté numérique ${SOURCE}.`,
+      },
+    ],
+  },
+  {
+    id: "messagerie",
+    titre: "Messagerie",
+    intro: "Le fournisseur des e-mails, identifié par les enregistrements MX du domaine.",
+    stats: [
+      {
+        valeur: formaterPart(c.messagerie.partD),
+        libelle: "confient leur messagerie à un fournisseur soumis au Cloud Act",
+        alerte: true,
+        phrase: `${formaterPart(c.messagerie.partD)} des services publics dont la messagerie est identifiée la confient à un fournisseur soumis au Cloud Act ou à une loi équivalente ${SOURCE}.`,
+      },
+      {
+        valeur: habitants(c.messagerie.habitantsD),
+        libelle: "d'habitants dans une ville dont la messagerie dépend du Cloud Act",
+        alerte: true,
+        phrase: `${habitants(c.messagerie.habitantsD)} d'habitants vivent dans une ville dont la messagerie municipale dépend d'un fournisseur soumis au Cloud Act ${SOURCE}.`,
+      },
+    ],
+    listes: [{ titre: "Fournisseurs de messagerie les plus fréquents", elements: c.messagerie.fournisseurs, note: "part des messageries identifiées" }],
+  },
+  {
+    id: "hebergement",
+    titre: "Hébergement et DNS",
+    intro: "L'hébergeur du site web public, et le fournisseur des serveurs de noms (DNS).",
+    stats: [
+      {
+        valeur: formaterPart(c.hebergement.partEurope),
+        libelle: "des sites sont hébergés chez un acteur européen",
+        phrase: `${formaterPart(c.hebergement.partEurope)} des sites de services publics dont l'hébergeur est identifié sont hébergés chez un acteur européen ${SOURCE}.`,
+      },
+      {
+        valeur: nombre(c.hebergement.cdnExtraEuropeen),
+        libelle: "sites passent par un réseau de diffusion (CDN) extra-européen",
+        phrase: `${nombre(c.hebergement.cdnExtraEuropeen)} sites de services publics passent par un réseau de diffusion (CDN) extra-européen ${SOURCE}.`,
+      },
+    ],
+    listes: [
+      { titre: "Hébergeurs les plus fréquents", elements: c.hebergement.fournisseurs, note: "part des sites dont l'hébergeur est identifié" },
+      { titre: "Fournisseurs DNS les plus fréquents", elements: c.dns, note: "part des organisations analysées" },
+    ],
+  },
+  {
+    id: "bureautique",
+    titre: "Suites bureautiques et SaaS",
+    intro: "Services révélés par les enregistrements DNS publics (jetons de vérification, SPF).",
+    stats: c.suites.slice(0, 2).map((s) => ({
+      valeur: formaterPart(s.part),
+      libelle: `montrent des traces de ${s.nom}`,
+      alerte: s.niveau === "D",
+      phrase: `${formaterPart(s.part)} des services publics analysés montrent des traces de ${s.nom} dans leurs enregistrements DNS publics ${SOURCE}.`,
+    })),
+    listes: [{ titre: "Services détectés les plus fréquents", elements: c.suites, note: "part des organisations analysées" }],
+  },
+  {
+    id: "services-tiers",
+    titre: "Services tiers et traceurs",
+    intro: "Ce que charge le site web à chaque visite : mesure d'audience, polices, vidéos, cartes, captcha…",
+    stats: [
+      {
+        valeur: formaterPart(c.audience.partD),
+        libelle: "utilisent une mesure d'audience extra-européenne",
+        alerte: true,
+        phrase: `${formaterPart(c.audience.partD)} des sites de services publics utilisent une mesure d'audience soumise à une loi extraterritoriale ${SOURCE}.`,
+      },
+      {
+        valeur: formaterPart(c.audience.partSansTraceur),
+        libelle: "n'utilisent aucune mesure d'audience extra-européenne",
+        phrase: `${formaterPart(c.audience.partSansTraceur)} des sites de services publics n'utilisent aucune mesure d'audience extra-européenne ${SOURCE}.`,
+      },
+    ],
+    listes: [{ titre: "Services tiers les plus fréquents", elements: c.servicesTiers, note: "part des organisations analysées" }],
+  },
+  {
+    id: "territoires",
+    titre: "Territoires",
+    stats: [
+      {
+        valeur: `${nombre(c.territoires.contrastes)} / ${nombre(c.territoires.departements)}`,
+        libelle: "départements où une organisation notée A côtoie une notée D ou E",
+        phrase: `Dans ${nombre(c.territoires.contrastes)} départements sur ${nombre(c.territoires.departements)}, une organisation publique notée A côtoie une organisation notée D ou E ${SOURCE}.`,
+      },
+      ...(c.territoires.meilleurDepartement
+        ? [
+            {
+              valeur: `${Math.round(c.territoires.meilleurDepartement.moyenne ?? 0)}/100`,
+              libelle: `meilleur score moyen : ${c.territoires.meilleurDepartement.nom}`,
+              phrase: `Avec un score moyen de ${Math.round(c.territoires.meilleurDepartement.moyenne ?? 0)}/100, ${c.territoires.meilleurDepartement.nom} est le département le mieux noté en souveraineté numérique (au moins 5 organisations analysées) ${SOURCE}.`,
+            },
+          ]
+        : []),
+    ],
+  },
+  {
+    id: "dynamique",
+    titre: "Ça bouge",
+    stats: [
+      {
+        valeur: nombre(c.dynamique.progressions),
+        libelle: "organisations ont gagné au moins une note depuis leur première analyse",
+        phrase: `${nombre(c.dynamique.progressions)} services publics ont gagné au moins une note de souveraineté numérique depuis leur première analyse ${SOURCE}.`,
+      },
+      {
+        valeur: nombre(c.dynamique.versA),
+        libelle: "sont passées à la note A",
+        phrase: `${nombre(c.dynamique.versA)} services publics sont passés à la note A en souveraineté numérique depuis leur première analyse ${SOURCE}.`,
+      },
+    ],
+  },
+];
+---
+<Base
+  titre="Chiffres clés"
+  description="Toutes les statistiques de l'observatoire Bleu Blanc Cloud, recalculées à chaque campagne : messagerie, hébergement, traceurs, territoires. Libres de réutilisation."
+>
+  <div class="conteneur chiffres-cles">
+    <header class="entete-page">
+      <span class="surtitre">Observatoire</span>
+      <h1>Chiffres clés</h1>
+      <p class="chapeau">
+        Toutes les statistiques de l'observatoire, recalculées à chaque campagne. Chacune a sa
+        phrase prête à citer : elles sont libres de réutilisation, en citant Bleu Blanc Cloud.
+      </p>
+      <p class="texte-secondaire petit">
+        Campagne du {date(infos.date_campagne)} · <a href="/methodologie/">méthodologie v{infos.version_methodo}</a>
+        · <a href={SITE.donneesOuvertes}>données ouvertes</a>
+      </p>
+      <nav aria-label="Sommaire des chiffres" class="chiffres-cles__sommaire">
+        <ul>
+          {sections.map((s) => <li><a href={`#${s.id}`}>{s.titre}</a></li>)}
+          <li><a href="#types">Par type</a></li>
+          <li><a href="#tailles">Taille des villes</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    {
+      sections.map((s) => (
+        <section class="section chiffres-cles__section section--ancre" id={s.id} aria-labelledby={`titre-${s.id}`}>
+          <h2 id={`titre-${s.id}`}>{s.titre}</h2>
+          {s.intro && <p class="texte-secondaire">{s.intro}</p>}
+          <ul class="chiffres-cles__stats">
+            {s.stats.map((stat) => (
+              <li class:list={["carte", "stat-citable", stat.alerte && "stat-citable--alerte"]}>
+                <strong class="stat-citable__valeur">{stat.valeur}</strong>
+                <span class="stat-citable__libelle">{stat.libelle}</span>
+                <blockquote class="stat-citable__phrase">{stat.phrase}</blockquote>
+                <button type="button" class="bouton-copier" data-copier={stat.phrase}>Copier la phrase</button>
+              </li>
+            ))}
+          </ul>
+          {s.id === "ensemble" && <RepartitionNotes repartition={r.repartition} libelle={`Répartition des notes des ${c.total} organisations analysées`} />}
+          {s.listes?.map((liste) => (
+            <div class="frequences">
+              <h3>{liste.titre}</h3>
+              <ul>
+                {liste.elements.map((f) => (
+                  <li>
+                    <span class="frequences__nom">
+                      {f.nom}
+                      {f.positif && <span class="frequences__positif"> · signal positif</span>}
+                      {f.niveau === "D" && !f.positif && <span class="texte-secondaire petit"> · niveau D</span>}
+                      {f.niveau === "A" && !f.positif && <span class="texte-secondaire petit"> · européen</span>}
+                    </span>
+                    <span class="frequences__piste" aria-hidden="true">
+                      <span class:list={["frequences__barre", f.positif || f.niveau === "A" ? "note-A" : f.niveau === "D" ? "note-D" : "note-B"]} style={`width: ${Math.max(f.part, 1.5)}%`} />
+                    </span>
+                    <span class="frequences__valeur">{formaterPart(f.part)} <span class="texte-secondaire petit">({nombre(f.nombre)})</span></span>
+                  </li>
+                ))}
+              </ul>
+              {liste.note && <p class="texte-secondaire petit">Pourcentages : {liste.note}.</p>}
+            </div>
+          ))}
+          {s.id === "territoires" && c.territoires.meilleurDepartement && (
+            <p><a href={urlDepartement(c.territoires.meilleurDepartement.code)}>Voir la page {c.territoires.meilleurDepartement.nom}</a> · <a href="/explorer/#departements">tous les départements</a></p>
+          )}
+          {s.id === "dynamique" && <p><a href="/ca-bouge/">Les dernières progressions, mois par mois</a></p>}
+        </section>
+      ))
+    }
+
+    <section class="section chiffres-cles__section section--ancre" id="types" aria-labelledby="titre-types">
+      <h2 id="titre-types">Par type d'organisation</h2>
+      <div class="tableau-defilant">
+        <table class="tableau-cartes">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col" class="nombre">Analysées</th>
+              <th scope="col" class="nombre">Score moyen</th>
+              <th scope="col" class="nombre">Notées A</th>
+              <th scope="col" class="nombre">Notées D ou E</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.parType.map((ligne) => (
+              <tr>
+                <td class="cellule-titre"><EtiquetteType type={ligne.type} pluriel /></td>
+                <td class="nombre">{nombre(ligne.nombre)}<span class="suffixe-mobile"> analysées</span></td>
+                <td class="nombre"><span class="suffixe-mobile">moyenne </span>{ligne.moyenne != null ? `${nombre(ligne.moyenne, 1)}/100` : "—"}</td>
+                <td class="nombre"><span class="suffixe-mobile">notées A : </span>{formaterPart(ligne.partA)}</td>
+                <td class="nombre"><span class="suffixe-mobile">notées D ou E : </span>{formaterPart(ligne.partDE)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="texte-secondaire petit">
+        Dossiers détaillés : <a href="/dossiers/hopitaux/">{typeOrganisation("hopital").pluriel}</a> ·
+        <a href="/dossiers/universites/">{typeOrganisation("universite").pluriel}</a>
+      </p>
+    </section>
+
+    <section class="section chiffres-cles__section section--ancre" id="tailles" aria-labelledby="titre-tailles">
+      <h2 id="titre-tailles">Taille des villes</h2>
+      <p class="texte-secondaire">Les grandes villes sont-elles plus ou moins dépendantes que les petites ?</p>
+      <div class="tableau-defilant">
+        <table class="tableau-cartes">
+          <thead>
+            <tr>
+              <th scope="col">Population</th>
+              <th scope="col" class="nombre">Villes</th>
+              <th scope="col" class="nombre">Score moyen</th>
+              <th scope="col" class="nombre">Notées A</th>
+              <th scope="col" class="nombre">Notées D ou E</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.tailles.map((t) => (
+              <tr>
+                <td class="cellule-titre">{t.libelle}</td>
+                <td class="nombre">{nombre(t.nombre)}<span class="suffixe-mobile"> villes</span></td>
+                <td class="nombre"><span class="suffixe-mobile">moyenne </span>{t.moyenne != null ? `${nombre(t.moyenne, 1)}/100` : "—"}</td>
+                <td class="nombre"><span class="suffixe-mobile">notées A : </span>{formaterPart(t.partA)}</td>
+                <td class="nombre"><span class="suffixe-mobile">notées D ou E : </span>{formaterPart(t.partDE)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="texte-secondaire petit">
+      Chiffres indicatifs, fondés uniquement sur l'empreinte externe et publique des organisations,
+      selon une <a href="/methodologie/">méthodologie publique et versionnée</a>. Ils ne disent rien de
+      leur sécurité (<a href="/dossiers/souverainete-securite/">souveraineté ≠ sécurité</a>). Réutilisation
+      libre, en citant « Bleu Blanc Cloud » et la date de la campagne.
+    </p>
+  </div>
+</Base>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    for (const bouton of document.querySelectorAll<HTMLButtonElement>("[data-copier]")) {
+      bouton.addEventListener("click", async () => {
+        const libelle = bouton.textContent;
+        try {
+          await navigator.clipboard.writeText(bouton.dataset.copier ?? "");
+          bouton.textContent = "Copiée ✓";
+        } catch {
+          bouton.textContent = "Sélectionnez la phrase";
+        }
+        setTimeout(() => (bouton.textContent = libelle), 2000);
+      });
+    }
+  });
+</script>
