@@ -59,6 +59,15 @@ export const TYPES_ORGANISATION: Record<string, TypeOrganisation> = {
     icone:
       '<path d="M4.5 15a7.5 7 0 0 1 15 0"/><path d="M2 15h20l-1.5 3.5h-17z"/><path d="M12 8V5.5"/><path d="M10.5 10.5h3v2.2L12 14l-1.5-1.3z"/>',
   },
+  etat: {
+    id: "etat",
+    libelle: "Site de l'État",
+    pluriel: "Sites de l'État",
+    accord: "ils",
+    // Bâtiment à coupole (distinct des colonnes à fronton des villes) ; vert olive
+    icone:
+      '<path d="M3 21h18M4.5 18h15M4.5 11.5h15M6.5 18v-6.5M10 18v-6.5M14 18v-6.5M17.5 18v-6.5"/><path d="M6.5 11.5a5.5 5 0 0 1 11 0"/><path d="M12 6.5V3.5l2.5 1-2.5 1"/>',
+  },
   autre: {
     id: "autre",
     libelle: "Autre organisation",
@@ -76,7 +85,7 @@ export const TYPES_ORGANISATION: Record<string, TypeOrganisation> = {
 };
 
 /** Ordre d'affichage des types (filtres, tableaux, titre de l'accueil). */
-export const ORDRE_TYPES = ["commune", "departement", "region", "hopital", "universite", "sdis", "autre", "sur_demande"];
+export const ORDRE_TYPES = ["commune", "departement", "region", "hopital", "universite", "sdis", "etat", "autre", "sur_demande"];
 
 export const typeOrganisation = (id: string): TypeOrganisation =>
   TYPES_ORGANISATION[id] ?? { ...TYPES_ORGANISATION.autre, id, libelle: id, pluriel: id };

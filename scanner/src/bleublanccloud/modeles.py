@@ -38,7 +38,15 @@ MotifExclusion = Literal["inconnu", "indisponible", "sans_objet"]
 """Raison pour laquelle une catégorie n'est pas évaluée."""
 
 TypeOrganisation = Literal[
-    "commune", "departement", "region", "universite", "hopital", "sdis", "autre", "sur_demande"
+    "commune",
+    "departement",
+    "region",
+    "universite",
+    "hopital",
+    "sdis",
+    "etat",
+    "autre",
+    "sur_demande",
 ]
 """« sur_demande » : analyse demandée par un visiteur, hors observatoire (carte, classements)."""
 

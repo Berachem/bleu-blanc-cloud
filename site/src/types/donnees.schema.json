@@ -271,6 +271,7 @@
             "universite",
             "hopital",
             "sdis",
+            "etat",
             "autre",
             "sur_demande"
           ],
@@ -648,6 +649,7 @@
             "universite",
             "hopital",
             "sdis",
+            "etat",
             "autre",
             "sur_demande"
           ],

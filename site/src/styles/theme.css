@@ -87,6 +87,7 @@
   --type-hopital: #f783ac;
   --type-universite: #a894ff;
   --type-sdis: #e0a875;
+  --type-etat: #b5c96a;
   --type-neutre: #b0b8dc;
 }
 
@@ -124,6 +125,7 @@
   --type-hopital: #c2255c;
   --type-universite: #6741d9;
   --type-sdis: #8a4a1c;
+  --type-etat: #5c6f1a;
   --type-neutre: #4b5378;
 }
 
@@ -993,6 +995,7 @@ html:has(.fenetre[open]) {
 .type--hopital { --c: var(--type-hopital); }
 .type--universite { --c: var(--type-universite); }
 .type--sdis { --c: var(--type-sdis); }
+.type--etat { --c: var(--type-etat); }
 .type--autre,
 .type--sur_demande { --c: var(--type-neutre); }
 .type--services { --c: var(--type-services); }

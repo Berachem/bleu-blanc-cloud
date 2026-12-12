@@ -206,6 +206,21 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
       )
     }
     {
+      org.type === "etat" && (
+        <div class="alerte">
+          <p>
+            <strong>Site de l'État.</strong> Seule la vitrine publique (site web, messagerie, DNS)
+            est visible de l'extérieur : les applications internes et les systèmes d'information
+            de l'administration ne sont pas analysés, et un même site peut s'appuyer sur une
+            infrastructure partagée entre plusieurs services. La note mesure une dépendance à des
+            fournisseurs extra-européens, elle ne dit rien du niveau de sécurité (souveraineté ≠
+            sécurité). Bleu Blanc Cloud est indépendant de l'État.
+            <a href="/dossiers/souverainete-securite/">En savoir plus</a>
+          </p>
+        </div>
+      )
+    }
+    {
       org.type === "universite" && (
         <p class="texte-secondaire petit">
           Comment se situent les universités ? <a href="/dossiers/universites/">Le dossier Universités</a>
