@@ -18,33 +18,73 @@
 
 <p align="center">
   <a href="https://github.com/Berachem/bleu-blanc-cloud/actions/workflows/qualite.yml"><img src="https://github.com/Berachem/bleu-blanc-cloud/actions/workflows/qualite.yml/badge.svg" alt="Qualité (lint, typage, tests)"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-EUPL--1.2-003399" alt="Licence EUPL-1.2"></a>
+  <img src="https://img.shields.io/badge/python-3.12-003399" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/site-Astro%20statique-003399" alt="Site Astro statique">
+  <img src="https://img.shields.io/badge/cookies%20%26%20traceurs-0-1f7a4d" alt="Aucun cookie ni traceur">
+  <img src="https://img.shields.io/badge/son%20propre%20scan-note%20A-003399" alt="Note A sur son propre scan">
 </p>
 
-![Page d'accueil de Bleu Blanc Cloud](docs/images/accueil.png)
+<p align="center">
+  <img src="docs/images/accueil.png" alt="Page d'accueil de Bleu Blanc Cloud : « Nos services publics dépendent-ils du cloud américain ? »">
+</p>
 
-Où sont hébergés les sites des communes ? Qui achemine leur messagerie ? Quels services tiers leurs pages chargent-elles ? Lorsque ces fournisseurs relèvent du **Cloud Act** américain ou d'une loi extraterritoriale équivalente, les données des habitants et des agents peuvent être réclamées par une autorité étrangère, en dehors du droit européen.
+Où sont hébergés les sites des communes, des hôpitaux ou des universités ? Qui achemine leur messagerie ? Quels services tiers leurs pages chargent-elles ? Lorsque ces fournisseurs relèvent du **Cloud Act** américain ou d'une loi extraterritoriale équivalente, les données des habitants et des agents peuvent être réclamées par une autorité étrangère, en dehors du droit européen.
 
-Bleu Blanc Cloud rend cette dépendance **visible, mesurable et vérifiable**, organisation par organisation, et propose des pistes concrètes vers des solutions françaises et européennes. Le score est **indicatif** : il ne décrit que l'empreinte technique externe et visible publiquement, jamais les outils internes.
+Bleu Blanc Cloud rend cette dépendance **visible, mesurable et vérifiable**, organisation par organisation, et propose des pistes concrètes vers des solutions françaises et européennes. Le score est **indicatif** : il ne décrit que l'empreinte technique externe et visible publiquement, jamais les outils internes. **Souveraineté ≠ sécurité** : une note mesure une dépendance, pas un niveau de protection.
 
 > Projet personnel, sans aucun lien avec l'État, une administration ou l'Union européenne.
 
+## Qui est analysé ?
+
+<p align="center">
+  <img src="docs/images/types.png" alt="Sept types d'organisations, chacun avec son pictogramme et sa couleur : villes, départements, régions, hôpitaux, universités, pompiers (SDIS) et sites de l'État">
+</p>
+
+| Type | Périmètre | Source |
+|---|---|---|
+| Villes, départements, régions | Communes de plus de 10 000 habitants et toutes les collectivités départementales et régionales | Annuaire de l'administration, geo.api.gouv.fr |
+| Universités | Universités publiques ([ADR-0006](docs/adr/0006-universites-et-hopitaux-publics.md)) | Données ouvertes du ministère de l'Enseignement supérieur |
+| Hôpitaux | CHU, CHR et établissements supports de GHT ([ADR-0006](docs/adr/0006-universites-et-hopitaux-publics.md)) | Liste sourcée `hopitaux.yaml` |
+| Pompiers | Services d'incendie et de secours, un par département ([ADR-0007](docs/adr/0007-services-incendie-secours.md)) | Annuaire de l'administration |
+| Sites de l'État | Ministères, grands services en ligne, opérateurs ([ADR-0008](docs/adr/0008-sites-etat.md)) | Liste sourcée `etat.yaml` |
+
+## En images
+
+Captures réalisées avec les **données de démonstration fictives** du dépôt (aucune organisation réelle).
+
+| Explorer : carte et liste filtrable | Fiche d'une organisation |
+|---|---|
+| <img src="docs/images/explorer.png" alt="Carte de France des départements colorés par note moyenne et liste des organisations filtrable par type"> | <img src="docs/images/fiche.png" alt="Fiche d'une commune : note A, 100/100 et carte de situation"> |
+| **Le détail, preuve à l'appui** | **Comparateur** |
+| <img src="docs/images/fiche-detail.png" alt="Détail par catégorie avec barres de progression et fournisseurs identifiés avec leur niveau"> | <img src="docs/images/comparer.png" alt="Comparaison de deux communes, catégorie par catégorie"> |
+| **Simulateur « Et si… ? »** | **Mode clair** |
+| <img src="docs/images/simulateur.png" alt="Simulation : et si les acteurs soumis au Cloud Act coupaient l'accès ? Collectivités et habitants touchés"> | <img src="docs/images/fiche-clair.png" alt="Fiche d'une commune en mode clair, avec le fond de carte « Contours »"> |
+
+<p align="center">
+  <img src="docs/images/mobile.png" width="260" alt="Fiche d'une organisation sur mobile, en mode sombre">
+  &nbsp;&nbsp;
+  <img src="docs/images/mobile-clair.png" width="260" alt="Page d'accueil sur mobile, en mode clair">
+</p>
+<p align="center"><em>Pensé d'abord pour le mobile, en mode sombre comme en mode clair.</em></p>
+
 ## Fonctionnalités
 
-- **Analyse strictement passive** à partir d'un nom de domaine : enregistrements DNS (A, AAAA, CNAME, NS, MX, TXT, SPF, DMARC, CAA), réseau et opérateur de chaque adresse IP, jusqu'à cinq pages publiques du site (en-têtes, cookies, ressources tierces), certificat TLS et bureau d'enregistrement. Robot identifié, une requête par seconde et par domaine, respect de `robots.txt`.
-- **Attribution sourcée** : 158 fournisseurs, 116 règles de détection de services (mesure d'audience, polices, vidéos, cartes, captchas, suites bureautiques, envoi d'e-mails…) et 55 alternatives européennes, chaque fait étant accompagné d'au moins une source.
-- **Score de 0 à 100 et note de A à E** selon une méthodologie publique et versionnée ; chaque point retiré est justifié par un constat et sa preuve.
-- **Rapports rédigés par Mistral** pour les décideurs : synthèse, risques et plan de migration limité aux alternatives du référentiel. L'IA ne calcule jamais le score ; chaque texte généré est signalé comme tel.
-- **Site 100 % statique** : carte de France par département, classements filtrables, fiche détaillée par organisation avec carte de situation zoomable, recherche instantanée, mode sombre, accessibilité (RGAA / WCAG 2.1 AA visés).
-- **Simulateur « Et si… ? »** : si un fournisseur tombe ou coupe l'accès (panne, ou coupure de tous les acteurs soumis au Cloud Act), combien de collectivités sont touchées et sur quels services. Totaux seulement, dépendances déjà publiques sur les fiches (aucune information de vulnérabilité), préréglages partageables avec image de partage générée par le serveur.
-- **Serveur MCP** : un assistant IA (Claude, Cursor…) peut interroger l'observatoire en lecture seule (recherche, fiche, classement, comparaison, fournisseurs, alternatives), avec le lien vers chaque fiche ([`mcp/`](mcp/README.md), page [/mcp](https://bleublanccloud.fr/mcp/)).
-- **Données ouvertes** : `organisations.csv` et `departements.csv` publiés à chaque campagne sous Licence Ouverte 2.0, prêts pour data.gouv.fr (colonnes décrites dans [`docs/donnees-ouvertes.md`](docs/donnees-ouvertes.md)).
-- **Évolution du score** : à partir de deux analyses, chaque fiche affiche la courbe de son score (analyses passées recalculées avec les règles actuelles, pour comparer ce qui est comparable).
-- **Badge « Note A »** : les organisations notées A peuvent afficher un badge SVG (clair ou sombre) relié à leur fiche, intégré par code ou hébergé chez elles, sans traceur.
-- **Dossiers pédagogiques** : « Souveraineté ≠ sécurité », avec un kit « 5 questions à poser à votre prestataire » imprimable et en PDF.
-- **Analyses sur demande** : tout visiteur peut faire analyser son site via un ticket Codeberg, traité par le serveur sans aucun port entrant.
-- **Cohérent avec son sujet** : aucun cookie, aucun traceur, aucune ressource externe hormis le fond de plan de l'IGN (établissement public français) sur les cartes de situation, désactivable ; hébergement sur Codeberg Pages (Allemagne), zone DNS chez OVHcloud (France) ; le site obtient la note A sur son propre scan.
-
-![Fiche d'une organisation (données de démonstration fictives)](docs/images/fiche.png)
+| | |
+|---|---|
+| 🔎 **Analyse strictement passive** | À partir d'un nom de domaine : DNS (A, AAAA, CNAME, NS, MX, TXT, SPF, DMARC, CAA), réseau et opérateur de chaque adresse IP, jusqu'à cinq pages publiques (en-têtes, cookies, ressources tierces), certificat TLS et bureau d'enregistrement. Robot identifié, une requête par seconde et par domaine, respect de `robots.txt`. |
+| 📚 **Attribution sourcée** | 220 fournisseurs, 125 règles de détection de services (mesure d'audience, polices, vidéos, cartes, captchas, suites bureautiques, envoi d'e-mails…) et 65 alternatives européennes ; chaque fait est accompagné d'au moins une source. |
+| 🅰️ **Score de 0 à 100, note de A à E** | Méthodologie publique et versionnée ; chaque point retiré est justifié par un constat et sa preuve, avec la marge de progression vers la note A. |
+| 🤖 **Rapports rédigés par Mistral** | Synthèse, risques et plan de migration limité aux alternatives du référentiel. L'IA ne calcule jamais le score ; chaque texte généré est signalé comme tel. |
+| 🗺️ **Site 100 % statique** | Carte de France, pages par département et par région, fiches avec carte de situation zoomable, recherche instantanée tolérante aux fautes, comparateur, « Ça bouge » (progressions et flux RSS), chiffres clés prêts à citer, accessibilité (RGAA / WCAG 2.1 AA visés). |
+| ⚡ **Simulateur « Et si… ? »** | Si un fournisseur tombe ou coupe l'accès (panne, ou coupure de tous les acteurs soumis au Cloud Act), combien de collectivités sont touchées et sur quels services. Totaux seulement, aucune information de vulnérabilité. |
+| 🔌 **Serveur MCP** | Un assistant IA (Claude, Cursor…) interroge l'observatoire en lecture seule : recherche, fiche, classement, comparaison, fournisseurs, alternatives ([`mcp/`](mcp/README.md), page [/mcp](https://bleublanccloud.fr/mcp/)). |
+| 📂 **Données ouvertes** | `organisations.csv` et `departements.csv` publiés à chaque campagne sous Licence Ouverte 2.0 ([`docs/donnees-ouvertes.md`](docs/donnees-ouvertes.md)). |
+| 📈 **Évolution du score** | Courbe par fiche, toutes les analyses étant recalculées avec les règles actuelles pour comparer ce qui est comparable. |
+| 🏅 **Badge « Note A »** | Badge SVG clair ou sombre relié à la fiche, sans traceur. |
+| 🎓 **Dossiers pédagogiques** | « Souveraineté ≠ sécurité », dossiers Hôpitaux et Universités, kit « 5 questions à poser à votre prestataire » imprimable. |
+| 📨 **Analyses sur demande** | Tout visiteur peut faire analyser son site via un ticket Codeberg, traité par le serveur sans aucun port entrant. |
+| 🇪🇺 **Cohérent avec son sujet** | Aucun cookie, aucun traceur, aucune ressource externe hormis le fond de plan de l'IGN (désactivable) ; hébergé sur Codeberg Pages (Allemagne), DNS chez OVHcloud (France) ; note A sur son propre scan. |
 
 ## Architecture
 
@@ -83,7 +123,7 @@ flowchart LR
 | [`deploy/`](deploy/) | Services systemd, publication sur Codeberg Pages, installateur, [runbook](deploy/README.md) |
 | [`docs/`](docs/) | [Méthodologie publique](docs/methodologie.md), [décisions d'architecture](docs/adr/) |
 
-Les choix structurants sont documentés dans les ADR : [architecture](docs/adr/0001-architecture.md), [site statique](docs/adr/0002-site-statique.md), [illustration des fiches](docs/adr/0003-illustration-des-fiches.md), [domaine et redirections](docs/adr/0004-domaine-bleublanccloud-fr.md).
+Les choix structurants sont documentés dans les ADR : [architecture](docs/adr/0001-architecture.md), [site statique](docs/adr/0002-site-statique.md), [illustration des fiches](docs/adr/0003-illustration-des-fiches.md), [domaine et redirections](docs/adr/0004-domaine-bleublanccloud-fr.md), [fond de plan IGN](docs/adr/0005-zoom-et-fond-de-plan-ign.md), [universités et hôpitaux](docs/adr/0006-universites-et-hopitaux-publics.md), [pompiers](docs/adr/0007-services-incendie-secours.md), [sites de l'État](docs/adr/0008-sites-etat.md).
 
 ## Démarrage rapide
 
@@ -116,6 +156,7 @@ Pendant le développement, seuls `berachem.dev`, `example.org` et `example.com` 
 | `bbcloud referentiels verifier` | validation des référentiels et liste des faits à vérifier |
 | `bbcloud scanner <domaine> [--json]` | scan unitaire et score |
 | `bbcloud cibles importer --population-min 10000` | communes, départements et régions |
+| `bbcloud cibles universites` · `hopitaux` · `sdis` · `etat` `[--enregistrer]` | autres catégories : aperçu, puis ajout à la base |
 | `bbcloud campagne lancer [--limite N] [--dry-run]` | campagne de scan (confirmation demandée) |
 | `bbcloud scores recalculer [--dry-run]` | recalcul des scores après une mise à jour du référentiel, sans nouveau scan |
 | `bbcloud rapports generer [--max N] [--dry-run]` | rapports IA, avec estimation du coût |
@@ -151,7 +192,7 @@ La méthodologie complète, ses limites et l'historique des versions sont publi�
 |---|---|
 | Lint et format (Python) | `uv run ruff check . && uv run ruff format --check .` |
 | Typage (strict sur l'analyse et le score) | `uv run mypy` |
-| Tests du scanner (≈ 750, sans réseau) | `uv run pytest --cov` |
+| Tests du scanner (≈ 870, sans réseau) | `uv run pytest --cov` |
 | Types et tests du site | `npm run verifier && npm test` |
 | Aucune requête externe, aucun cookie | `npm run build && npm run verifier:externe` |
 
