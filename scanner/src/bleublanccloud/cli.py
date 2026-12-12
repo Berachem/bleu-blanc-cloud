@@ -330,6 +330,50 @@ def cibles_hopitaux(
     )
 
 
+@app_cibles.command("etat")
+def cibles_etat(
+    enregistrer: Annotated[
+        bool,
+        typer.Option(
+            "--enregistrer",
+            help="Ajoute les sites de l'État à la base (sinon : simple aperçu, rien n'est écrit).",
+        ),
+    ] = False,
+) -> None:
+    """Sites de l'État : ministères, grands services en ligne et opérateurs nationaux (liste
+    sourcée referentiels/etat.yaml, ADR-0008). Par défaut, affiche un aperçu sans rien
+    enregistrer ; « --enregistrer » est le point de contrôle."""
+    from bleublanccloud.cibles.etat import charger_sites_etat, construire_sites_etat
+
+    parametres = obtenir_parametres()
+    sites = charger_sites_etat()
+    organisations = construire_sites_etat(sites)
+    categories = {s.slug: s.categorie.replace("_", " ") for s in sites}
+    tableau = Table(title=f"{len(organisations)} site(s) de l'État")
+    for colonne in ("Catégorie", "Nom", "Site"):
+        tableau.add_column(colonne)
+    for organisation in organisations:
+        tableau.add_row(categories[organisation.slug], organisation.nom, organisation.site_web)
+    console.print(tableau)
+    a_verifier = sum(1 for s in sites if s.a_verifier)
+    if a_verifier:
+        console.print(f"[yellow]{a_verifier} entrée(s) encore marquée(s) « a_verifier ».[/]")
+    if not enregistrer:
+        console.print(
+            "[yellow]Aperçu seulement : relancez avec --enregistrer pour les ajouter à la base "
+            "(ils seront analysés par la prochaine campagne).[/]"
+        )
+        return
+    with Base(parametres.base_sqlite) as base:
+        for organisation in organisations:
+            base.enregistrer_organisation(organisation)
+    console.print(
+        f"[green]✓[/] {len(organisations)} site(s) de l'État enregistré(s). "
+        "Conseillé : « bbcloud campagne lancer --type etat --limite 10 » "
+        "pour vérifier l'attribution."
+    )
+
+
 @app_cibles.command("sdis")
 def cibles_sdis(
     enregistrer: Annotated[
@@ -588,7 +632,7 @@ def campagne_lancer(
         str | None,
         typer.Option(
             "--type",
-            help="Seulement ce type d'organisation (commune, universite, hopital, sdis…).",
+            help="Seulement ce type d'organisation (commune, universite, hopital, sdis, etat…).",
         ),
     ] = None,
     simulation: Annotated[

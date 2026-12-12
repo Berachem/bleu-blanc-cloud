@@ -21,8 +21,9 @@ from bleublanccloud_mcp.donnees import DonneeIntrouvable, SourceDonnees
 INSTRUCTIONS = """\
 Bleu Blanc Cloud est un observatoire indépendant et open source (sans lien avec l'État) de la
 souveraineté numérique des services publics français : communes de plus de 10 000 habitants,
-départements, régions, universités publiques, hôpitaux publics (CHU, CHR, supports de GHT)
-et services d'incendie et de secours (SDIS).
+départements, régions, universités publiques, hôpitaux publics (CHU, CHR, supports de GHT),
+services d'incendie et de secours (SDIS) et sites de l'État (ministères, grands services en
+ligne, opérateurs nationaux).
 Pour chacun, une analyse passive de l'empreinte visible publiquement (hébergement du site,
 messagerie, DNS, suites collaboratives, services tiers, mesure d'audience) donne un score de 0 à
 100 et une note de A à E (A : fournisseurs européens ; D ou E : forte dépendance à des
@@ -98,7 +99,7 @@ async def classement(
         str | None, Field(description="Code (« 33 ») ou nom (« Gironde ») du département.")
     ] = None,
     type: Annotated[
-        Literal["commune", "departement", "region", "universite", "hopital", "sdis"] | None,
+        Literal["commune", "departement", "region", "universite", "hopital", "sdis", "etat"] | None,
         Field(description="Type d'organisation."),
     ] = None,
     note: Annotated[

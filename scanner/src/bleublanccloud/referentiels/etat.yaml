@@ -1,0 +1,229 @@
+# Sites de l'État : ministères, grands services en ligne du quotidien et opérateurs nationaux ;
+# liste tenue à la main (ADR-0008).
+#
+# Périmètre : administrations de l'État et établissements publics nationaux. Hors périmètre :
+# institutions constitutionnelles (Présidence, Parlement), autorités indépendantes et
+# entreprises publiques (sociétés commerciales). Chaque entrée a au moins une source ; tant
+# que l'auteur n'a pas relu l'entrée (site ouvert, mentions légales lues), « a_verifier: true ».
+# Import en deux temps : « bbcloud cibles etat » (aperçu) puis « --enregistrer ».
+#
+# categorie : ministere | service_en_ligne | operateur
+
+# --------------------------------------------------------------------------- Ministères
+
+- slug: etat-ministere-interieur
+  nom: "Ministère de l'Intérieur"
+  categorie: ministere
+  site_web: "https://www.interieur.gouv.fr/"
+  sources: ["https://www.interieur.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-economie
+  nom: "Ministère de l'Économie et des Finances"
+  categorie: ministere
+  site_web: "https://www.economie.gouv.fr/"
+  sources: ["https://www.economie.gouv.fr/"]
+  remarque: "Intitulé exact variable selon la composition du gouvernement."
+  a_verifier: true
+
+- slug: etat-ministere-armees
+  nom: "Ministère des Armées"
+  categorie: ministere
+  site_web: "https://www.defense.gouv.fr/"
+  sources: ["https://www.defense.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-affaires-etrangeres
+  nom: "Ministère de l'Europe et des Affaires étrangères"
+  categorie: ministere
+  site_web: "https://www.diplomatie.gouv.fr/"
+  sources: ["https://www.diplomatie.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-justice
+  nom: "Ministère de la Justice"
+  categorie: ministere
+  site_web: "https://www.justice.gouv.fr/"
+  sources: ["https://www.justice.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-education
+  nom: "Ministère de l'Éducation nationale"
+  categorie: ministere
+  site_web: "https://www.education.gouv.fr/"
+  sources: ["https://www.education.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-enseignement-superieur
+  nom: "Ministère de l'Enseignement supérieur et de la Recherche"
+  categorie: ministere
+  site_web: "https://www.enseignementsup-recherche.gouv.fr/"
+  sources: ["https://www.enseignementsup-recherche.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-sante
+  nom: "Ministère chargé de la Santé"
+  categorie: ministere
+  site_web: "https://sante.gouv.fr/"
+  sources: ["https://sante.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-travail
+  nom: "Ministère chargé du Travail et de l'Emploi"
+  categorie: ministere
+  site_web: "https://travail-emploi.gouv.fr/"
+  sources: ["https://travail-emploi.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-ecologie
+  nom: "Ministère de la Transition écologique"
+  categorie: ministere
+  site_web: "https://www.ecologie.gouv.fr/"
+  sources: ["https://www.ecologie.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-agriculture
+  nom: "Ministère de l'Agriculture"
+  categorie: ministere
+  site_web: "https://agriculture.gouv.fr/"
+  sources: ["https://agriculture.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-culture
+  nom: "Ministère de la Culture"
+  categorie: ministere
+  site_web: "https://www.culture.gouv.fr/"
+  sources: ["https://www.culture.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ministere-sports
+  nom: "Ministère des Sports"
+  categorie: ministere
+  site_web: "https://www.sports.gouv.fr/"
+  sources: ["https://www.sports.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-portail-gouvernement
+  nom: "Portail du Gouvernement (info.gouv.fr)"
+  categorie: ministere
+  site_web: "https://www.info.gouv.fr/"
+  sources: ["https://www.info.gouv.fr/"]
+  remarque: "Portail du Gouvernement, qui a remplacé gouvernement.fr."
+  a_verifier: true
+
+# ---------------------------------------------------------- Services en ligne du quotidien
+
+- slug: etat-impots
+  nom: "impots.gouv.fr (Direction générale des Finances publiques)"
+  categorie: service_en_ligne
+  site_web: "https://www.impots.gouv.fr/"
+  sources: ["https://www.impots.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-service-public
+  nom: "Service-Public (DILA)"
+  categorie: service_en_ligne
+  site_web: "https://www.service-public.gouv.fr/"
+  sources: ["https://www.service-public.gouv.fr/"]
+  remarque: "Domaine en .gouv.fr depuis octobre 2025 (le scanner utilise déjà l'API de l'annuaire sur ce domaine)."
+  a_verifier: true
+
+- slug: etat-ants
+  nom: "ANTS (Agence nationale des titres sécurisés)"
+  categorie: service_en_ligne
+  site_web: "https://ants.gouv.fr/"
+  sources: ["https://ants.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-ameli
+  nom: "ameli.fr (Assurance Maladie)"
+  categorie: service_en_ligne
+  site_web: "https://www.ameli.fr/"
+  sources: ["https://www.ameli.fr/"]
+  a_verifier: true
+
+- slug: etat-caf
+  nom: "caf.fr (Caisses d'allocations familiales)"
+  categorie: service_en_ligne
+  site_web: "https://www.caf.fr/"
+  sources: ["https://www.caf.fr/"]
+  a_verifier: true
+
+- slug: etat-france-travail
+  nom: "France Travail"
+  categorie: service_en_ligne
+  site_web: "https://www.francetravail.fr/"
+  sources: ["https://www.francetravail.fr/"]
+  a_verifier: true
+
+- slug: etat-urssaf
+  nom: "Urssaf"
+  categorie: service_en_ligne
+  site_web: "https://www.urssaf.fr/"
+  sources: ["https://www.urssaf.fr/"]
+  a_verifier: true
+
+- slug: etat-legifrance
+  nom: "Légifrance (DILA)"
+  categorie: service_en_ligne
+  site_web: "https://www.legifrance.gouv.fr/"
+  sources: ["https://www.legifrance.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-franceconnect
+  nom: "FranceConnect"
+  categorie: service_en_ligne
+  site_web: "https://franceconnect.gouv.fr/"
+  sources: ["https://franceconnect.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-douane
+  nom: "Douane (Direction générale des douanes et droits indirects)"
+  categorie: service_en_ligne
+  site_web: "https://www.douane.gouv.fr/"
+  sources: ["https://www.douane.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-vie-publique
+  nom: "Vie publique (DILA)"
+  categorie: service_en_ligne
+  site_web: "https://www.vie-publique.fr/"
+  sources: ["https://www.vie-publique.fr/"]
+  a_verifier: true
+
+# ------------------------------------------------------------- Opérateurs et services nationaux
+
+- slug: etat-data-gouv
+  nom: "data.gouv.fr (DINUM)"
+  categorie: operateur
+  site_web: "https://www.data.gouv.fr/"
+  sources: ["https://www.data.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-dinum
+  nom: "Direction interministérielle du numérique (DINUM)"
+  categorie: operateur
+  site_web: "https://www.numerique.gouv.fr/"
+  sources: ["https://www.numerique.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-anssi
+  nom: "ANSSI (Agence nationale de la sécurité des systèmes d'information)"
+  categorie: operateur
+  site_web: "https://cyber.gouv.fr/"
+  sources: ["https://cyber.gouv.fr/"]
+  a_verifier: true
+
+- slug: etat-meteo-france
+  nom: "Météo-France"
+  categorie: operateur
+  site_web: "https://meteofrance.com/"
+  sources: ["https://meteofrance.com/"]
+  a_verifier: true
+
+- slug: etat-ign
+  nom: "IGN (Institut national de l'information géographique et forestière)"
+  categorie: operateur
+  site_web: "https://www.ign.fr/"
+  sources: ["https://www.ign.fr/"]
+  a_verifier: true
