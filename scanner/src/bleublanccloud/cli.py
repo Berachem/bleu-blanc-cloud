@@ -330,6 +330,67 @@ def cibles_hopitaux(
     )
 
 
+@app_cibles.command("sdis")
+def cibles_sdis(
+    enregistrer: Annotated[
+        bool,
+        typer.Option(
+            "--enregistrer",
+            help="Ajoute les SDIS à la base (sinon : simple aperçu, rien n'est écrit).",
+        ),
+    ] = False,
+) -> None:
+    """Services d'incendie et de secours (SDIS), d'après l'Annuaire de l'administration
+    (ADR-0007). Par défaut, affiche un aperçu sans rien enregistrer ; « --enregistrer » est le
+    point de contrôle."""
+    from bleublanccloud.cibles.sdis import PIVOT_SDIS, construire_sdis, telecharger_sdis
+
+    parametres = obtenir_parametres()
+
+    async def telecharger() -> Any:
+        async with httpx.AsyncClient(
+            headers={"User-Agent": parametres.user_agent}, timeout=120, follow_redirects=True
+        ) as client:
+            return await telecharger_sdis(client)
+
+    try:
+        services = asyncio.run(telecharger())
+    except httpx.HTTPError as erreur:
+        console_erreur.print(f"[red]Annuaire de l'administration injoignable : {erreur}[/]")
+        raise typer.Exit(code=1) from erreur
+    if not services:
+        console_erreur.print(
+            f"[red]Aucun service de type « {PIVOT_SDIS} » dans l'annuaire : vérifier le code "
+            "de type (champ pivot) dans la documentation de l'API.[/]"
+        )
+        raise typer.Exit(code=1)
+    organisations, ecartes = construire_sdis(services)
+    tableau = Table(title=f"{len(organisations)} SDIS ({len(services)} service(s) dans l'annuaire)")
+    for colonne in ("Dép.", "Nom", "Site"):
+        tableau.add_column(colonne)
+    for organisation in organisations:
+        tableau.add_row(organisation.departement or "?", organisation.nom, organisation.site_web)
+    console.print(tableau)
+    for ecarte in ecartes:
+        console.print(f"[yellow]Écarté : {ecarte}[/]")
+    if not enregistrer:
+        console.print(
+            "[yellow]Aperçu seulement : vérifiez la liste, puis relancez avec --enregistrer "
+            "pour les ajouter à la base (ils seront analysés par la prochaine campagne).[/]"
+        )
+        return
+    with Base(parametres.base_sqlite) as base:
+        regions = {code: parent for code, (_, parent) in base.territoires("departement").items()}
+        for organisation in organisations:
+            organisation.region = regions.get(organisation.departement or "")
+            base.enregistrer_organisation(organisation)
+    console.print(
+        f"[green]✓[/] {len(organisations)} SDIS enregistré(s). "
+        "Conseillé : « bbcloud campagne lancer --type sdis --limite 10 » "
+        "pour vérifier l'attribution."
+    )
+
+
 @app_cibles.command("importer")
 def cibles_importer(
     population_min: Annotated[
@@ -507,7 +568,7 @@ def campagne_lancer(
         str | None,
         typer.Option(
             "--type",
-            help="Seulement ce type d'organisation (commune, universite, hopital…).",
+            help="Seulement ce type d'organisation (commune, universite, hopital, sdis…).",
         ),
     ] = None,
     simulation: Annotated[

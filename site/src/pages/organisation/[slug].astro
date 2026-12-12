@@ -193,6 +193,19 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
       )
     }
     {
+      org.type === "sdis" && (
+        <div class="alerte">
+          <p>
+            <strong>Service d'incendie et de secours.</strong> Seuls le site web public et la
+            messagerie sont visibles de l'extérieur : les systèmes opérationnels (traitement des
+            appels d'urgence, alerte, radio) ne sont pas analysés. La note mesure une dépendance à
+            des fournisseurs extra-européens, elle ne dit rien du niveau de sécurité
+            (souveraineté ≠ sécurité). <a href="/dossiers/souverainete-securite/">En savoir plus</a>
+          </p>
+        </div>
+      )
+    }
+    {
       org.type === "universite" && (
         <p class="texte-secondaire petit">
           Comment se situent les universités ? <a href="/dossiers/universites/">Le dossier Universités</a>

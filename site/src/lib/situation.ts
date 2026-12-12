@@ -357,6 +357,7 @@ export function carteSituation(org: OrganisationExport): Situation | null {
       return situationRegion(org);
     case "universite":
     case "hopital":
+    case "sdis":
     case "autre":
       return org.departement ? situationDepartement(org) : situationRegion(org);
     default:
