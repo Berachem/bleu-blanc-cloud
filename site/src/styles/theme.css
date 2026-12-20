@@ -2494,6 +2494,114 @@ select:focus {
   margin-right: 0.35rem;
 }
 
+/* Sommaire collant de la fiche : pastilles qui défilent horizontalement sur téléphone */
+.sommaire-fiche {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 1.5rem 0 0;
+  padding-block: 0.5rem;
+  background: var(--fond);
+  background: color-mix(in srgb, var(--fond) 93%, transparent);
+  -webkit-backdrop-filter: saturate(1.3) blur(12px);
+  backdrop-filter: saturate(1.3) blur(12px);
+}
+.sommaire-fiche ul {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sommaire-fiche ul::-webkit-scrollbar {
+  display: none;
+}
+.sommaire-fiche a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--texte);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.sommaire-fiche a:hover {
+  background: var(--surface-2);
+}
+.sommaire-fiche a[aria-current] {
+  border-color: var(--bleu-france);
+  background: var(--bleu-france);
+  color: #fff;
+}
+/* Les ancres de la fiche s'arrêtent sous l'en-tête et le sommaire collants */
+.conteneur:has(.sommaire-fiche) :is(h2, section, li) {
+  scroll-margin-top: var(--decalage-ancres, 5rem);
+}
+
+/* Constats groupés par catégorie : les catégories sans point retiré sont repliées */
+.groupe-constats {
+  margin-top: 1.25rem;
+}
+.groupe-constats > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.groupe-constats > summary::-webkit-details-marker {
+  display: none;
+}
+.groupe-constats > summary::before {
+  content: "";
+  align-self: center;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+.groupe-constats[open] > summary::before {
+  transform: rotate(45deg);
+}
+.groupe-constats > summary h3 {
+  margin: 0;
+}
+
+/* Pistes : les alternatives hors des catégories qui coûtent des points, repliées */
+.autres-alternatives {
+  margin-top: 1.25rem;
+}
+.autres-alternatives > summary {
+  width: fit-content;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.liste-alternatives-compacte {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.liste-alternatives-compacte li {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
 /* Fiche organisation */
 .fiche-entete {
   display: grid;

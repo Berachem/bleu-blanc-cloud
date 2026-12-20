@@ -24,6 +24,7 @@ import {
 } from "../../lib/format";
 import type { Constat } from "../../lib/types";
 import { listeDepartements, urlDepartement } from "../../lib/territoires";
+import { margeProgression } from "../../lib/progression";
 
 export function getStaticPaths() {
   return index().map((entree) => ({ params: { slug: entree.slug } }));
@@ -78,7 +79,39 @@ const transitaire = (constat: Constat) => {
   const t = constat.preuve?.transitaire as { nom?: unknown } | undefined;
   return typeof t?.nom === "string" ? t.nom : null;
 };
+// Catégories d'un groupe de constats sans aucun point retiré : repliées par défaut
+const avecPertes = (groupe: (typeof groupes)[number]) => groupe.constats.some(({ rang }) => retraits.has(rang));
 const alternativesParId = new Map(org.alternatives.map((a) => [a.id, a]));
+// Pistes : d'abord les alternatives des catégories qui coûtent des points (2 au plus par
+// catégorie) et celles citées par le plan d'action ; les autres sont repliées.
+const MAX_PAR_CATEGORIE = 2;
+const categoriesAPerdre = new Set(
+  score.detail.filter((c) => c.evaluable && c.score != null && c.score < 100).map((c) => c.categorie as string),
+);
+const idsDuPlan = new Set(
+  (org.rapport_ia?.contenu.plan_migration ?? []).map((etape) => etape.alternative_id).filter(Boolean),
+);
+const alternativesPrioritaires: typeof org.alternatives = [];
+const autresAlternatives: typeof org.alternatives = [];
+const retenuesParCategorie = new Map<string, number>();
+for (const alternative of org.alternatives) {
+  const retenues = retenuesParCategorie.get(alternative.categorie) ?? 0;
+  if (idsDuPlan.has(alternative.id) || (categoriesAPerdre.has(alternative.categorie) && retenues < MAX_PAR_CATEGORIE)) {
+    alternativesPrioritaires.push(alternative);
+    retenuesParCategorie.set(alternative.categorie, retenues + 1);
+  } else {
+    autresAlternatives.push(alternative);
+  }
+}
+// Sommaire collant : seulement les sections présentes sur cette fiche
+const sommaire: [string, string][] = [
+  ["titre-detail", "Score"],
+  ...(margeProgression(score.detail).pistes.length > 0 ? ([["titre-marge", "Progresser"]] as [string, string][]) : []),
+  ...(org.rapport_ia ? ([["rapport-ia", "Synthèse"]] as [string, string][]) : []),
+  ["titre-constats", "Preuves"],
+  ...(org.alternatives.length > 0 ? ([["titre-alternatives", "Pistes"]] as [string, string][]) : []),
+  ...(badge ? ([["titre-badge", "Badge"]] as [string, string][]) : []),
+];
 const fournisseurs = Object.values(org.fournisseurs);
 const infos = org.informations;
 const sujetCorrection = encodeURIComponent(`Bleu Blanc Cloud — correction : ${org.nom} (${org.domaine})`);
@@ -228,6 +261,12 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
       )
     }
 
+    <nav class="sommaire-fiche" aria-label="Sections de la fiche" data-sommaire-fiche>
+      <ul>
+        {sommaire.map(([cible, libelle]) => <li><a href={`#${cible}`}>{libelle}</a></li>)}
+      </ul>
+    </nav>
+
     <div class="colonnes section apparition">
       <section aria-labelledby="titre-detail">
         <h2 id="titre-detail">Détail par catégorie</h2>
@@ -290,67 +329,6 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
 
     <EvolutionScore points={org.historique} />
 
-    <section class="section apparition" aria-labelledby="titre-constats">
-      <h2 id="titre-constats">Constats et preuves</h2>
-      <p class="texte-secondaire">
-        Chaque point retiré est rattaché à un constat. Dépliez un constat pour voir la preuve
-        technique qui le justifie.
-      </p>
-      {
-        groupes.map((groupe) => (
-          <>
-            <h3>{LIBELLES_CATEGORIES[groupe.categorie]}</h3>
-            <ul class="constats">
-              {groupe.constats.map(({ constat, rang }) => (
-                <li>
-                  <details class="constat">
-                    <summary>
-                      {constat.categorie !== "informatif" && <Niveau niveau={constat.niveau} />}
-                      <span class="constat__valeur">{constat.valeur}</span>
-                      {nomFournisseur(constat) && constat.valeur !== nomFournisseur(constat) && (
-                        <span class="texte-secondaire">{nomFournisseur(constat)}</span>
-                      )}
-                      {transitaire(constat) && (
-                        <span class="texte-secondaire">Origine indéterminée (réseau de transit {transitaire(constat)})</span>
-                      )}
-                      {signalPositif(constat) && <span class="constat__positif">Solution européenne ou libre</span>}
-                      {retraits.has(rang) && (
-                        <span class="texte-secondaire petit">
-                          −{nombre(retraits.get(rang)!.reduce((s, r) => s + r.points, 0))} pts dans la catégorie
-                        </span>
-                      )}
-                    </summary>
-                    <div class="constat__corps">
-                      {retraits.get(rang)?.map((r) => <p class="petit">{r.raison}</p>)}
-                      <p class="petit texte-secondaire">
-                        Sonde : {constat.sonde} · Constat : {constat.cle}
-                        {typeof constat.preuve?.type_service === "string" &&
-                          ` · ${LIBELLES_TYPES_SERVICE[constat.preuve.type_service as string] ?? constat.preuve.type_service}`}
-                      </p>
-                      <pre><code>{preuve(constat)}</code></pre>
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </>
-        ))
-      }
-      {
-        infos.domaines_tiers_inconnus && infos.domaines_tiers_inconnus.length > 0 && (
-          <>
-            <h3>Domaines tiers non identifiés</h3>
-            <p class="texte-secondaire petit">
-              Ressources chargées depuis des domaines absents du référentiel (non notées).
-            </p>
-            <ul>
-              {infos.domaines_tiers_inconnus.map((domaine) => <li><code>{domaine}</code></li>)}
-            </ul>
-          </>
-        )
-      }
-    </section>
-
     {
       org.rapport_ia && (
         <section id="rapport-ia" class="section apparition" aria-labelledby="titre-rapport">
@@ -409,6 +387,74 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
       )
     }
 
+    <section class="section apparition" aria-labelledby="titre-constats">
+      <h2 id="titre-constats">Constats et preuves</h2>
+      <p class="texte-secondaire">
+        Chaque point retiré est rattaché à un constat. Dépliez un constat pour voir la preuve
+        technique qui le justifie. Les catégories sans point retiré sont repliées.
+      </p>
+      {
+        groupes.map((groupe) => (
+          <details class="groupe-constats" open={avecPertes(groupe)}>
+            <summary>
+              <h3>{LIBELLES_CATEGORIES[groupe.categorie]}</h3>
+              <span class="texte-secondaire petit">
+                {groupe.constats.length} constat{groupe.constats.length > 1 ? "s" : ""}
+                {groupe.categorie !== "informatif" && !avecPertes(groupe) && " · aucun point retiré"}
+              </span>
+            </summary>
+            <ul class="constats">
+              {groupe.constats.map(({ constat, rang }) => (
+                <li>
+                  <details class="constat">
+                    <summary>
+                      {constat.categorie !== "informatif" && <Niveau niveau={constat.niveau} />}
+                      <span class="constat__valeur">{constat.valeur}</span>
+                      {nomFournisseur(constat) && constat.valeur !== nomFournisseur(constat) && (
+                        <span class="texte-secondaire">{nomFournisseur(constat)}</span>
+                      )}
+                      {transitaire(constat) && (
+                        <span class="texte-secondaire">Origine indéterminée (réseau de transit {transitaire(constat)})</span>
+                      )}
+                      {signalPositif(constat) && <span class="constat__positif">Solution européenne ou libre</span>}
+                      {retraits.has(rang) && (
+                        <span class="texte-secondaire petit">
+                          −{nombre(retraits.get(rang)!.reduce((s, r) => s + r.points, 0))} pts dans la catégorie
+                        </span>
+                      )}
+                    </summary>
+                    <div class="constat__corps">
+                      {retraits.get(rang)?.map((r) => <p class="petit">{r.raison}</p>)}
+                      <p class="petit texte-secondaire">
+                        Sonde : {constat.sonde} · Constat : {constat.cle}
+                        {typeof constat.preuve?.type_service === "string" &&
+                          ` · ${LIBELLES_TYPES_SERVICE[constat.preuve.type_service as string] ?? constat.preuve.type_service}`}
+                      </p>
+                      <pre><code>{preuve(constat)}</code></pre>
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+      {
+        infos.domaines_tiers_inconnus && infos.domaines_tiers_inconnus.length > 0 && (
+          <>
+            <h3>Domaines tiers non identifiés</h3>
+            <p class="texte-secondaire petit">
+              Ressources chargées depuis des domaines absents du référentiel (non notées).
+            </p>
+            <ul>
+              {infos.domaines_tiers_inconnus.map((domaine) => <li><code>{domaine}</code></li>)}
+            </ul>
+          </>
+        )
+      }
+    </section>
+
+
     {
       org.alternatives.length > 0 && (
         <section class="section apparition" aria-labelledby="titre-alternatives">
@@ -416,20 +462,44 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
           <p class="texte-secondaire">
             Suggestions issues de notre <a href="/alternatives/">référentiel public</a>, sans
             rémunération des fournisseurs cités.
+            {alternativesPrioritaires.length > 0 && " D'abord celles des catégories qui coûtent des points."}
           </p>
-          <ul class="grille">
-            {org.alternatives.map((alternative) => (
-              <li class="carte carte--survol" id={`alt-${alternative.id}`}>
-                <h3 style="margin-top: 0">
-                  <a href={alternative.url} rel="noopener">{alternative.nom}</a>
-                </h3>
-                <p class="texte-secondaire petit">
-                  {pays(alternative.pays)} · {LIBELLES_CATEGORIES[alternative.categorie]}
-                </p>
-                <p>{alternative.description_courte}</p>
-              </li>
-            ))}
-          </ul>
+          {alternativesPrioritaires.length > 0 && (
+            <ul class="grille">
+              {alternativesPrioritaires.map((alternative) => (
+                <li class="carte carte--survol" id={`alt-${alternative.id}`}>
+                  <h3 style="margin-top: 0">
+                    <a href={alternative.url} rel="noopener">{alternative.nom}</a>
+                  </h3>
+                  <p class="texte-secondaire petit">
+                    {pays(alternative.pays)} · {LIBELLES_CATEGORIES[alternative.categorie]}
+                  </p>
+                  <p>{alternative.description_courte}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {autresAlternatives.length > 0 && (
+            <details class="autres-alternatives" open={alternativesPrioritaires.length === 0}>
+              <summary>
+                {alternativesPrioritaires.length > 0
+                  ? `Voir ${autresAlternatives.length} autre${autresAlternatives.length > 1 ? "s" : ""} alternative${autresAlternatives.length > 1 ? "s" : ""}`
+                  : `Voir les ${autresAlternatives.length} alternatives`}
+              </summary>
+              <ul class="liste-alternatives-compacte">
+                {autresAlternatives.map((alternative) => (
+                  <li id={`alt-${alternative.id}`}>
+                    <a href={alternative.url} rel="noopener">{alternative.nom}</a>
+                    <span class="texte-secondaire petit">
+                      {" "}· {LIBELLES_CATEGORIES[alternative.categorie]} · {pays(alternative.pays)}
+                    </span>
+                    <br />
+                    <span class="petit">{alternative.description_courte}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )
     }
@@ -451,3 +521,55 @@ const description = `${org.nom} : note ${score.note}${mentionProvisoire}, score 
     </section>
   </div>
 </Base>
+
+<script>
+  // Sommaire collant de la fiche : placé sous l'en-tête quand celui-ci est collant (téléphone,
+  // tablette), section courante mise en évidence, et ouverture des blocs repliés visés par
+  // une ancre (pistes du plan d'action vers une alternative repliée).
+  document.addEventListener("astro:page-load", () => {
+    const sommaire = document.querySelector<HTMLElement>("[data-sommaire-fiche]");
+    if (!sommaire) return;
+    const entete = document.querySelector<HTMLElement>(".entete");
+    const placer = () => {
+      const haut = entete && getComputedStyle(entete).position === "sticky" ? entete.getBoundingClientRect().height : 0;
+      sommaire.style.top = `${Math.round(haut)}px`;
+      document.documentElement.style.setProperty("--decalage-ancres", `${Math.round(haut + sommaire.offsetHeight + 12)}px`);
+    };
+    placer();
+    addEventListener("resize", placer);
+
+    const liens = [...sommaire.querySelectorAll<HTMLAnchorElement>("a")];
+    const sections = new Map<Element, HTMLAnchorElement>();
+    for (const lien of liens) {
+      const cible = document.getElementById(decodeURIComponent(lien.hash.slice(1)));
+      const section = cible?.closest("section") ?? cible;
+      if (section) sections.set(section, lien);
+    }
+    const observateur = new IntersectionObserver(
+      (entrees) => {
+        for (const entree of entrees) {
+          if (!entree.isIntersecting) continue;
+          const courant = sections.get(entree.target);
+          for (const lien of liens) {
+            if (lien === courant) lien.setAttribute("aria-current", "location");
+            else lien.removeAttribute("aria-current");
+          }
+          // Téléphone : la pastille courante reste visible dans la rangée (défilement horizontal seul)
+          const rangee = courant?.closest("ul");
+          if (courant && rangee) rangee.scrollTo({ left: Math.max(0, courant.offsetLeft - 16) });
+        }
+      },
+      { rootMargin: "-35% 0px -60% 0px" },
+    );
+    for (const section of sections.keys()) observateur.observe(section);
+
+    const ouvrir = (id: string) => {
+      const cible = id ? document.getElementById(id) : null;
+      cible?.closest("details:not([open])")?.setAttribute("open", "");
+    };
+    for (const lien of document.querySelectorAll<HTMLAnchorElement>('a[href^="#alt-"]')) {
+      lien.addEventListener("click", () => ouvrir(decodeURIComponent(lien.hash.slice(1))));
+    }
+    if (location.hash) ouvrir(decodeURIComponent(location.hash.slice(1)));
+  });
+</script>
