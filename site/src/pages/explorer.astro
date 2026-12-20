@@ -50,10 +50,28 @@ const parType = types.map((type) => {
       </p>
     </header>
 
+    <nav class="sommaire-explorer" aria-label="Sur cette page">
+      <ul>
+        <li><a href="#organisations">Organisations</a></li>
+        <li><a href="#types">Par type</a></li>
+        <li><a href="#regions">Par région</a></li>
+        <li><a href="#departements">Par département</a></li>
+      </ul>
+    </nav>
+
     <div class="explorer-principal">
       <section class="explorer-liste section--ancre" id="organisations" aria-labelledby="titre-organisations">
         <h2 id="titre-organisations" class="visuellement-cache">Organisations</h2>
         <form class="filtres filtres--explorer" data-filtres onsubmit="return false">
+          <div class="champ">
+            <label for="filtre-texte">Nom, département ou domaine</label>
+            <input id="filtre-texte" type="search" name="texte" autocomplete="off" />
+          </div>
+          <!-- Téléphone : type, département et tri repliés sous « Filtres et tri » ; écran large :
+               toujours ouverts (le résumé est masqué). Ouverts sans JavaScript. -->
+          <details class="filtres-plus" data-filtres-plus open>
+            <summary>Filtres et tri <span class="filtres-plus__actifs" data-filtres-actifs></span></summary>
+            <div class="filtres-plus__contenu">
           <fieldset class="filtre-types">
             <legend>Type d'organisation</legend>
             <label>
@@ -75,10 +93,6 @@ const parType = types.map((type) => {
           </fieldset>
           <div class="filtres__champs">
             <div class="champ">
-              <label for="filtre-texte">Nom, département ou domaine</label>
-              <input id="filtre-texte" type="search" name="texte" autocomplete="off" />
-            </div>
-            <div class="champ">
               <label for="filtre-departement">Département</label>
               <select id="filtre-departement" name="departement">
                 <option value="">Tous les départements</option>
@@ -96,6 +110,8 @@ const parType = types.map((type) => {
               </select>
             </div>
           </div>
+            </div>
+          </details>
         </form>
         <p class="texte-secondaire petit" aria-live="polite" data-nombre-resultats>
           {entrees.length} organisation(s)
@@ -145,6 +161,11 @@ const parType = types.map((type) => {
               }
             </tbody>
           </table>
+        </div>
+        <!-- Pagination côté navigateur : sans JavaScript, toute la liste reste affichée -->
+        <div class="pagination-liste" data-pagination hidden>
+          <p class="texte-secondaire petit" data-pagination-etat></p>
+          <button type="button" class="bouton bouton--secondaire" data-afficher-plus>Afficher plus</button>
         </div>
       </section>
 
@@ -307,22 +328,62 @@ const parType = types.map((type) => {
     };
     appliquerParametres(parametres);
 
+    // Pagination : PAR_PAGE lignes, puis « Afficher plus » (la liste complète compte plus de
+    // 1 500 organisations). Tout changement de filtre ou de tri revient à la première page.
+    const PAR_PAGE = 30;
+    let limite = PAR_PAGE;
+    const pagination = document.querySelector<HTMLElement>("[data-pagination]");
+    const etatPagination = document.querySelector<HTMLElement>("[data-pagination-etat]");
+    const boutonPlus = document.querySelector<HTMLButtonElement>("[data-afficher-plus]");
+    const formatNombre = new Intl.NumberFormat("fr-FR");
+
+    // Téléphone : filtres repliés, sauf s'il y en a d'actifs ; écran large : toujours ouverts
+    const filtresPlus = document.querySelector<HTMLDetailsElement>("[data-filtres-plus]");
+    const resumeFiltres = document.querySelector<HTMLElement>("[data-filtres-actifs]");
+    const ecranLarge = matchMedia("(min-width: 40.001rem)");
+    const nombreFiltresActifs = () => Number(Boolean(champType.value)) + Number(Boolean(champDepartement.value));
+    const ajusterFiltres = () => {
+      const actifs = nombreFiltresActifs();
+      if (resumeFiltres) resumeFiltres.textContent = actifs ? `(${actifs})` : "";
+      if (filtresPlus && ecranLarge.matches) filtresPlus.open = true;
+    };
+    if (filtresPlus && !ecranLarge.matches && nombreFiltresActifs() === 0) filtresPlus.open = false;
+    ecranLarge.addEventListener("change", ajusterFiltres);
+
     const normaliser = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     const filtrer = () => {
       const texte = normaliser(champTexte.value.trim());
       let visibles = 0;
       for (const ligne of lignes) {
-        const visible =
+        const correspond =
           (!champDepartement.value || ligne.dataset.departement === champDepartement.value) &&
           (!champType.value || ligne.dataset.type === champType.value) &&
           (!texte || normaliser(ligne.dataset.texte ?? "").includes(texte));
-        ligne.hidden = !visible;
-        if (visible) visibles += 1;
+        ligne.hidden = !correspond || visibles >= limite;
+        if (correspond) visibles += 1;
       }
-      compteur.textContent = `${visibles} organisation(s)`;
+      compteur.textContent = `${formatNombre.format(visibles)} organisation(s)`;
       if (aucunResultat) aucunResultat.hidden = visibles > 0;
+      if (pagination && etatPagination && boutonPlus) {
+        const affichees = Math.min(visibles, limite);
+        pagination.hidden = visibles <= limite;
+        etatPagination.textContent = `${formatNombre.format(affichees)} affichée(s) sur ${formatNombre.format(visibles)}`;
+        boutonPlus.textContent = `Afficher ${Math.min(PAR_PAGE, visibles - affichees)} de plus`;
+      }
+      ajusterFiltres();
     };
-    formulaire.addEventListener("input", filtrer);
+    const premierePage = () => {
+      limite = PAR_PAGE;
+      filtrer();
+    };
+    boutonPlus?.addEventListener("click", () => {
+      const avant = lignes.filter((ligne) => !ligne.hidden).length;
+      limite += PAR_PAGE;
+      filtrer();
+      // Le focus passe à la première organisation ajoutée (clavier, lecteur d'écran)
+      lignes.filter((ligne) => !ligne.hidden)[avant]?.querySelector<HTMLAnchorElement>("a")?.focus();
+    });
+    formulaire.addEventListener("input", premierePage);
     filtrer();
 
     // Département sélectionné : mis en évidence sur la carte
@@ -347,7 +408,7 @@ const parType = types.map((type) => {
       marquerCarte();
     };
     formulaire.addEventListener("input", memoriser);
-    formulaire.addEventListener("change", () => { filtrer(); memoriser(); });
+    formulaire.addEventListener("change", () => { premierePage(); memoriser(); });
     marquerCarte();
     // Liste masquée sous la carte (téléphone) : on y descend après un choix
     const montrerListe = () => {
@@ -361,7 +422,7 @@ const parType = types.map((type) => {
         evenement.preventDefault();
         const code = departementDuLien(lien);
         champDepartement.value = champDepartement.value === code ? "" : code;
-        filtrer();
+        premierePage();
         memoriser();
         montrerListe();
       });
@@ -375,7 +436,7 @@ const parType = types.map((type) => {
         if (lien.dataset.lienType) p.set("type", lien.dataset.lienType);
         if (lien.dataset.lienDepartement) p.set("departement", lien.dataset.lienDepartement);
         appliquerParametres(p);
-        filtrer();
+        premierePage();
         memoriser();
         document.getElementById("organisations")?.scrollIntoView();
       });
@@ -400,6 +461,7 @@ const parType = types.map((type) => {
         return descendant ? -comparaison : comparaison;
       });
       corps.append(...lignes);
+      premierePage();
     };
     for (const entete of tableau.querySelectorAll<HTMLTableCellElement>("th[data-tri]")) {
       entete.querySelector("button")?.addEventListener("click", () => {
