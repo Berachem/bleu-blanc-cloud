@@ -469,6 +469,22 @@
     - "https://fr.wikipedia.org/wiki/Mailjet"
   a_verifier: true
 
+- id: webmecanik
+  nom: Webmecanik
+  pays_siege: FR
+  maison_mere: MARTHA SAS
+  pays_maison_mere: FR
+  soumis_cloud_act: false
+  motifs_domaines: ["webmecanik.com"]
+  categories: [services_tiers, mesure_audience, suites_saas]
+  sources:
+    - "https://annuaire-entreprises.data.gouv.fr/entreprise/488883794"
+    - "https://www.webmecanik.com/"
+    - "https://www.ovhcloud.com/fr/case-studies/webmecanik/"
+    - "https://support.webmecanik.com/hc/en-us/articles/360011200740-How-to-modify-my-tracking-script-forms-and-Pop-in-to-make-them-works-with-my-sub-domain"
+  remarque: "Éditeur français (SAS, SIREN 488 883 794, siège à Argonay, Haute-Savoie) de Webmecanik Automation (marketing automation fondé sur Mautic) et de Webmecanik Pipeline (CRM). Domaine par défaut des instances : <instance>.automation.webmecanik.com. Plateforme hébergée chez OVHcloud (étude de cas OVHcloud). Maison mère MARTHA SAS (France) déclarée par l'éditeur : source publique à ajouter."
+  a_verifier: true
+
 - id: proton
   nom: Proton AG
   pays_siege: CH
